@@ -1,0 +1,1110 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ARTIVO — Collaborations d'artistes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#c9a961;--gold-l:#e6cf9a;--gold-d:#8a6d2f;--black:#0a0a0a;--ink:#1a1a1a;--cream:#faf8f3;--muted:#6b6b6b;--line:rgba(201,169,97,.22);--radius:14px;--shadow:0 20px 60px -20px rgba(10,10,10,.25)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:'Inter',sans-serif;background:var(--cream);color:var(--ink);font-size:15px;line-height:1.55}
+h1,h2,h3,h4{font-family:'Playfair Display',serif;font-weight:700;letter-spacing:-.01em}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,textarea,select{font-family:inherit;font-size:15px;padding:13px 15px;border:1px solid #ddd;border-radius:10px;background:#fff;width:100%;transition:.2s}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,169,97,.15)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 24px;border-radius:10px;font-weight:500;transition:.2s;font-size:14px}
+.btn-gold{background:linear-gradient(135deg,#d4af37,#c9a961);color:#fff;box-shadow:0 8px 24px -8px rgba(201,169,97,.6)}
+.btn-gold:hover{transform:translateY(-1px)}
+.btn-ghost{border:1px solid var(--line);color:var(--ink)}
+.btn-block{width:100%}
+.hidden{display:none!important}
+.muted{color:var(--muted);font-size:13px}
+.err{color:#c0392b;font-size:13px;margin-top:8px}
+.role-pick input{display:none}
+.role-pick span{display:block;text-align:center;padding:12px;border:2px solid #e5e1d8;border-radius:10px;cursor:pointer;font-size:14px}
+.role-pick input:checked+span{border-color:var(--gold);background:rgba(201,169,97,.08);color:var(--gold-d);font-weight:500}
+#view-auth{min-height:100vh;display:grid;grid-template-columns:1.1fr 1fr;background:var(--cream)}
+.hero{position:relative;background:radial-gradient(ellipse at top,#1a1a1a 0%,#0a0a0a 60%);color:#fff;padding:64px 56px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(45deg,transparent,transparent 40px,rgba(201,169,97,.03) 40px,rgba(201,169,97,.03) 80px)}
+.brand{position:relative;display:flex;align-items:center;gap:12px;font-family:'Playfair Display',serif;font-weight:700;font-size:22px;letter-spacing:.15em}
+.brand-mark{width:34px;height:34px;background:linear-gradient(135deg,#d4af37,#8a6d2f);border-radius:8px;display:grid;place-items:center;font-size:16px}
+.hero-copy{position:relative;max-width:480px}
+.hero-copy h1{font-size:clamp(34px,4.5vw,58px);line-height:1.05;margin-bottom:22px}
+.hero-copy h1 em{color:var(--gold-l);font-style:italic}
+.hero-copy p{color:rgba(255,255,255,.7);font-size:16px;max-width:420px}
+.hero-foot{position:relative;color:rgba(255,255,255,.5);font-size:12px;letter-spacing:.05em}
+.auth-panel{padding:56px;display:flex;align-items:center;justify-content:center;background:#fff}
+.auth-box{width:100%;max-width:420px}
+.auth-tabs{display:flex;gap:4px;background:#f5f2ec;padding:4px;border-radius:12px;margin-bottom:32px}
+.auth-tabs button{flex:1;padding:10px;border-radius:8px;font-size:14px;font-weight:500;color:var(--muted)}
+.auth-tabs button.active{background:#fff;color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.form-group{margin-bottom:16px}
+.form-group label{display:block;font-size:13px;font-weight:500;margin-bottom:6px;color:#333}
+.auth-box h2{font-size:28px;margin-bottom:8px}
+.auth-box>p{color:var(--muted);margin-bottom:24px;font-size:14px}
+.auth-links{display:flex;justify-content:space-between;margin-top:16px;font-size:13px}
+.auth-links a{color:var(--gold-d);text-decoration:none;font-weight:500}
+#view-app{min-height:100vh;display:grid;grid-template-columns:260px 1fr;background:var(--cream)}
+.sidebar{background:#0a0a0a;color:#fff;padding:24px 18px;display:flex;flex-direction:column;gap:8px;position:sticky;top:0;height:100vh;overflow-y:auto}
+.sidebar .brand{font-size:18px;margin-bottom:28px}
+.nav-item{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:10px;font-size:14px;color:rgba(255,255,255,.7);transition:.15s;cursor:pointer}
+.nav-item:hover{background:rgba(201,169,97,.1);color:#fff}
+.nav-item.active{background:linear-gradient(135deg,rgba(201,169,97,.25),rgba(138,109,47,.15));color:var(--gold-l);font-weight:500}
+.nav-item .ic{width:18px;text-align:center}
+.nav-item.admin-nav{color:var(--gold-l);border:1px solid rgba(201,169,97,.3);margin-top:8px}
+.sidebar-foot{margin-top:auto;padding-top:16px;border-top:1px solid rgba(255,255,255,.08)}
+.user-chip{display:flex;align-items:center;gap:10px;padding:8px;border-radius:10px;background:rgba(255,255,255,.05);margin-bottom:8px}
+.avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#d4af37,#8a6d2f);display:grid;place-items:center;font-weight:600;font-size:13px;color:#fff;flex-shrink:0}
+.user-chip .info{flex:1;min-width:0}
+.user-chip .name{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.user-chip .email{font-size:11px;color:rgba(255,255,255,.5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.logout{width:100%;padding:9px;border-radius:8px;font-size:13px;color:rgba(255,255,255,.6);border:1px solid rgba(255,255,255,.1)}
+.main{padding:0;display:flex;flex-direction:column;min-width:0}
+.topbar{display:flex;align-items:center;gap:14px;padding:16px 28px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.search-wrap{flex:1;position:relative;max-width:480px}
+.search-wrap input{padding:11px 40px 11px 42px;background:#faf8f3;border-color:transparent;font-size:14px}
+.search-wrap::before{content:"🔍";position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:14px;opacity:.5}
+.search-clear{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:50%;background:#e5e1d8;display:none;place-items:center;font-size:13px;color:#666}
+.search-clear.show{display:grid}
+.search-results{position:absolute;top:calc(100% + 6px);left:0;right:0;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);max-height:340px;overflow-y:auto;z-index:50}
+.search-results.empty{padding:20px;text-align:center;color:var(--muted);font-size:13px}
+.search-result{padding:11px 16px;border-bottom:1px solid #f0ede5;cursor:pointer;font-size:14px}
+.search-result .r-cat{font-size:11px;color:var(--gold-d);text-transform:uppercase;letter-spacing:.08em;margin-bottom:2px}
+.notif-bell{position:relative;width:42px;height:42px;border-radius:50%;background:#faf8f3;font-size:18px;flex-shrink:0}
+.notif-badge{position:absolute;top:2px;right:2px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#c0392b;color:#fff;font-size:10px;font-weight:600;display:none;align-items:center;justify-content:center;line-height:1}
+.notif-badge.show{display:flex}
+.notif-panel{position:absolute;top:calc(100% + 12px);right:0;width:340px;max-width:calc(100vw - 40px);background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);max-height:440px;overflow-y:auto;display:none;z-index:60}
+.notif-panel.show{display:block}
+.notif-panel-head{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid #f0ede5;position:sticky;top:0;background:#fff;z-index:2}
+.notif-panel-head h4{font-size:15px}
+.notif-panel-head button{font-size:12px;color:var(--gold-d);font-weight:500}
+.notif-empty{padding:30px 20px;text-align:center;color:var(--muted);font-size:13px}
+.notif-item{display:flex;gap:11px;padding:13px 16px;border-bottom:1px solid #f0ede5;cursor:pointer}
+.notif-item.unread{background:rgba(201,169,97,.05)}
+.notif-icon{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#d4af37,#c9a961);color:#fff;display:grid;place-items:center;font-size:15px;flex-shrink:0}
+.notif-content{flex:1;min-width:0}
+.notif-title{font-size:13px;margin-bottom:2px}
+.notif-body{font-size:12px;color:var(--muted);line-height:1.4}
+.notif-time{font-size:10px;color:var(--muted);margin-top:3px}
+.notif-wrap{position:relative}
+.content{padding:28px;flex:1;overflow-x:hidden}
+.tab-panel{display:none}
+.tab-panel.active{display:block}
+.page-head{margin-bottom:24px}
+.page-head h2{font-size:32px;margin-bottom:4px}
+.page-head p{color:var(--muted);font-size:14px}
+.grid{display:grid;gap:18px}
+.grid-3{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:22px;transition:.2s}
+.card:hover{box-shadow:0 12px 30px -12px rgba(201,169,97,.35);border-color:var(--gold)}
+.card h3{font-size:18px;margin-bottom:8px}
+.card .cat{font-size:11px;color:var(--gold-d);letter-spacing:.1em;text-transform:uppercase;margin-bottom:10px}
+.card p{color:var(--muted);font-size:14px}
+.card .meta{margin-top:14px;padding-top:12px;border-top:1px solid #f0ede5;display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+.player-row{display:flex;align-items:center;gap:10px;margin:14px 0}
+.play-btn{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#d4af37,#c9a961);color:#fff;display:grid;place-items:center;font-size:13px;flex-shrink:0}
+.player-bar{flex:1;height:5px;background:#eee;border-radius:3px;overflow:hidden;cursor:pointer}
+.player-fill{height:100%;width:0;background:linear-gradient(90deg,#d4af37,#c9a961)}
+.player-time{font-size:11px;color:var(--muted);min-width:44px;text-align:right}
+.chat-layout{display:grid;grid-template-columns:240px 1fr;gap:18px;height:calc(100vh - 160px);min-height:520px}
+.contacts{background:#fff;border:1px solid var(--line);border-radius:var(--radius);overflow-y:auto}
+.contact{padding:14px 16px;border-bottom:1px solid #f0ede5;cursor:pointer;display:flex;gap:11px;align-items:center}
+.contact.active{background:#faf8f3}
+.contact .name{font-size:14px;font-weight:500}
+.contact .preview{font-size:12px;color:var(--muted)}
+.chat-box{background:#fff;border:1px solid var(--line);border-radius:var(--radius);display:flex;flex-direction:column;overflow:hidden;position:relative}
+.chat-head{padding:14px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:11px}
+.chat-messages{flex:1;padding:20px;overflow-y:auto;position:relative;background:repeating-linear-gradient(0deg,transparent,transparent 40px,rgba(201,169,97,.025) 40px,rgba(201,169,97,.025) 80px)}
+.chat-messages::before{content:attr(data-watermark);position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:80px;font-weight:700;color:rgba(201,169,97,.055);pointer-events:none;font-family:'Playfair Display',serif;transform:rotate(-18deg);white-space:nowrap;overflow:hidden;z-index:0}
+.msg{max-width:72%;margin-bottom:12px;position:relative;z-index:1}
+.msg .bubble{padding:11px 15px;border-radius:16px;font-size:14px;line-height:1.45;word-wrap:break-word}
+.msg.in .bubble{background:#f5f2ec;border-bottom-left-radius:5px}
+.msg.out{margin-left:auto}
+.msg.out .bubble{background:linear-gradient(135deg,#d4af37,#c9a961);color:#fff;border-bottom-right-radius:5px}
+.msg .time{font-size:10px;color:var(--muted);margin-top:4px;padding:0 4px}
+.msg.out .time{text-align:right}
+.msg.system{max-width:100%;text-align:center;margin:8px 0;z-index:1}
+.msg.system .bubble{display:inline-block;background:rgba(192,57,43,.08);color:#a03a2b;font-size:12px;padding:5px 12px;border-radius:20px;font-style:italic}
+.chat-input{display:flex;gap:8px;padding:14px 16px;border-top:1px solid var(--line);background:#fff}
+.chat-input input{flex:1;padding:11px 14px;border-radius:22px;background:#f5f2ec;border-color:transparent;font-size:14px}
+.chat-input button{padding:0 20px;border-radius:22px;background:linear-gradient(135deg,#d4af37,#c9a961);color:#fff;font-weight:500}
+.chat-security-bar{padding:6px 20px;background:rgba(201,169,97,.08);font-size:11px;color:var(--gold-d);display:flex;justify-content:space-between;border-bottom:1px solid var(--line)}
+.review-form{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:22px;margin-bottom:22px}
+.stars{display:flex;gap:6px;margin-bottom:12px}
+.star{font-size:28px;color:#ddd;cursor:pointer}
+.star.active,.star:hover{color:var(--gold)}
+.review-item{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:12px}
+.review-head{display:flex;justify-content:space-between;margin-bottom:8px;gap:10px;flex-wrap:wrap}
+.review-head .who{font-weight:500;font-size:14px}
+.review-head .date{font-size:12px;color:var(--muted)}
+.review-stars{color:var(--gold);font-size:14px;margin-bottom:6px}
+.review-body{font-size:14px;color:#333}
+#view-admin{min-height:100vh;background:#0a0a0a;color:#fff;padding:32px}
+.admin-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px;flex-wrap:wrap;gap:14px}
+.admin-head h1{font-size:28px;color:var(--gold-l)}
+.admin-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:28px}
+.stat{background:rgba(201,169,97,.1);border:1px solid rgba(201,169,97,.25);padding:16px;border-radius:12px}
+.stat .v{font-size:28px;font-family:'Playfair Display',serif;color:var(--gold-l)}
+.stat .l{font-size:11px;color:rgba(255,255,255,.6);margin-top:4px;text-transform:uppercase}
+.admin-section{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:20px;margin-bottom:18px}
+.admin-section-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px}
+.admin-section h3{color:var(--gold-l)}
+.admin-row{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.06);gap:12px;flex-wrap:wrap}
+.admin-row:last-child{border:none}
+.admin-row .info{flex:1;min-width:200px;font-size:14px}
+.admin-row .info small{color:rgba(255,255,255,.5);font-size:12px;display:block;margin-top:2px}
+.admin-row .actions{display:flex;gap:6px;flex-wrap:wrap}
+.btn-sm{padding:6px 12px;border-radius:6px;font-size:12px;border:1px solid rgba(255,255,255,.2);color:#fff}
+.btn-sm.danger{border-color:rgba(192,57,43,.5);color:#ff8078}
+.btn-sm.gold{border-color:var(--gold);color:var(--gold-l)}
+.banned-tag{background:rgba(192,57,43,.3);color:#ffb0a8;padding:2px 8px;border-radius:6px;font-size:11px;margin-left:6px}
+.admin-search input{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.1);color:#fff;margin-bottom:14px}
+.admin-empty{padding:20px;text-align:center;color:rgba(255,255,255,.5);font-size:13px}
+.global-msg textarea{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.1);color:#fff;width:100%;margin-bottom:10px}
+.map-wrap{border-radius:var(--radius);overflow:hidden;border:1px solid var(--line);box-shadow:var(--shadow)}
+.map-wrap iframe{width:100%;height:380px;border:none;display:block}
+.map-actions{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.wa-float{position:fixed;bottom:22px;right:22px;width:60px;height:60px;border-radius:50%;background:#25D366;box-shadow:0 12px 30px -8px rgba(37,211,102,.6);display:grid;place-items:center;z-index:999;text-decoration:none}
+.wa-float svg{width:32px;height:32px;fill:#fff}
+.modal-backdrop{position:fixed;inset:0;background:rgba(10,10,10,.75);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;z-index:1000;padding:20px}
+.modal-backdrop.show{display:flex}
+.modal{background:#fff;border-radius:16px;padding:32px;max-width:460px;width:100%;box-shadow:var(--shadow);max-height:90vh;overflow-y:auto}
+.modal h3{font-size:22px;margin-bottom:12px}
+.modal .form-group{margin-bottom:14px}
+.modal .form-group label{display:block;font-size:13px;font-weight:500;margin-bottom:6px}
+@media(max-width:900px){
+  #view-auth{grid-template-columns:1fr}
+  .hero{padding:40px 28px}
+  .hero-copy h1{font-size:34px}
+  .auth-panel{padding:36px 24px}
+  #view-app{grid-template-columns:1fr}
+  .sidebar{position:fixed;bottom:0;left:0;right:0;top:auto;width:100%;height:auto;flex-direction:row;padding:8px;gap:2px;border-top:1px solid rgba(201,169,97,.2);z-index:100;overflow-x:auto}
+  .sidebar .brand,.sidebar-foot,.nav-item .label{display:none}
+  .nav-item{flex:1;flex-direction:column;gap:3px;padding:8px 4px;font-size:10px;min-width:60px;text-align:center}
+  .nav-item .ic{font-size:18px}
+  .main{padding-bottom:80px}
+  .topbar{padding:12px 16px}
+  .content{padding:16px}
+  .chat-layout{grid-template-columns:1fr;height:auto}
+  .contacts{max-height:130px}
+  .chat-messages{max-height:400px}
+  .page-head h2{font-size:26px}
+  .wa-float{bottom:88px;right:16px;width:54px;height:54px}
+  .wa-float svg{width:28px;height:28px}
+  #view-admin{padding:16px}
+}
+</style>
+</head>
+<body>
+
+<div id="view-auth">
+  <div class="hero">
+    <div class="brand"><span class="brand-mark">A</span>ARTIVO</div>
+    <div class="hero-copy">
+      <h1>Là où les artistes <em>créent</em> ensemble.</h1>
+      <p>Artiste ou spectateur — connectez-vous, échangez, collaborez, écoutez. Tout, gratuitement.</p>
+    </div>
+    <div class="hero-foot">© 2024 ARTIVO — Koulamoutou, Gabon</div>
+  </div>
+  <div class="auth-panel">
+    <div class="auth-box">
+      <div class="auth-tabs">
+        <button id="tab-login" class="active" onclick="showAuth('login')">Connexion</button>
+        <button id="tab-signup" onclick="showAuth('signup')">Inscription</button>
+      </div>
+      <div id="form-login">
+        <h2>Bon retour</h2>
+        <p>Connectez-vous à votre espace</p>
+        <div class="form-group"><label>Email</label><input id="login-email" type="email" placeholder="vous@exemple.com" autocomplete="email"></div>
+        <div class="form-group"><label>Mot de passe</label><input id="login-pass" type="password" placeholder="••••••••" autocomplete="current-password"></div>
+        <div class="err" id="login-err"></div>
+        <button class="btn btn-gold btn-block" style="margin-top:16px" onclick="doLogin()">Se connecter</button>
+        <div class="auth-links">
+          <a href="#" onclick="showAuth('forgot')">Mot de passe oublié ?</a>
+          <a href="#" onclick="showAuth('signup')">Créer un compte</a>
+        </div>
+      </div>
+      <div id="form-signup" class="hidden">
+        <h2>Créer un compte</h2>
+        <p>Rejoignez la communauté ARTIVO</p>
+        <div class="form-group">
+          <label>Je suis…</label>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <label class="role-pick"><input type="radio" name="su-role" value="user" checked><span>🎤 Artiste</span></label>
+            <label class="role-pick"><input type="radio" name="su-role" value="spectator"><span>🎧 Spectateur</span></label>
+          </div>
+        </div>
+        <div class="form-group"><label>Nom</label><input id="su-name" placeholder="Ex : Mavado"></div>
+        <div class="form-group"><label>Email</label><input id="su-email" type="email" autocomplete="email"></div>
+        <div class="form-group"><label>Téléphone</label><input id="su-phone" type="tel" placeholder="+241 XX XX XX XX"></div>
+        <div class="form-group"><label>Mot de passe (min. 6)</label><input id="su-pass" type="password" autocomplete="new-password"></div>
+        <div class="err" id="su-err"></div>
+        <button class="btn btn-gold btn-block" style="margin-top:16px" onclick="doSignup()">S'inscrire</button>
+        <div class="auth-links"><span></span><a href="#" onclick="showAuth('login')">Déjà inscrit ?</a></div>
+      </div>
+      <div id="form-forgot" class="hidden">
+        <h2>Mot de passe oublié</h2>
+        <p>Entre ton email. Supabase t'enverra un lien de réinitialisation.</p>
+        <div class="form-group"><label>Email</label><input id="fp-email" type="email" autocomplete="email"></div>
+        <div class="err" id="fp-err"></div>
+        <button class="btn btn-gold btn-block" style="margin-top:16px" onclick="doForgot()">Envoyer le lien</button>
+        <div class="auth-links"><a href="#" onclick="showAuth('login')">← Retour</a><span></span></div>
+      </div>
+      <div id="form-reset" class="hidden">
+        <h2>Nouveau mot de passe</h2>
+        <p>Choisis un nouveau mot de passe.</p>
+        <div class="form-group"><label>Nouveau mot de passe</label><input id="reset-pass" type="password" autocomplete="new-password"></div>
+        <div class="err" id="reset-err"></div>
+        <button class="btn btn-gold btn-block" style="margin-top:16px" onclick="doReset()">Valider</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="view-app" class="hidden">
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-mark">A</span><span class="label">ARTIVO</span></div>
+    <div class="nav-item active" data-tab="home" onclick="switchTab('home')"><span class="ic">⌂</span><span class="label">Accueil</span></div>
+    <div class="nav-item" id="nav-projects" data-tab="projects" onclick="switchTab('projects')"><span class="ic">⊞</span><span class="label">Projets</span></div>
+    <div class="nav-item" id="nav-chat" data-tab="chat" onclick="switchTab('chat')"><span class="ic">✉</span><span class="label">Discussion</span></div>
+    <div class="nav-item" data-tab="ideas" onclick="switchTab('ideas')"><span class="ic">✦</span><span class="label">Idées</span></div>
+    <div class="nav-item" data-tab="beats" onclick="switchTab('beats')"><span class="ic">♪</span><span class="label">Beats</span></div>
+    <div class="nav-item" data-tab="reviews" onclick="switchTab('reviews')"><span class="ic">★</span><span class="label">Avis</span></div>
+    <div class="nav-item" data-tab="contact" onclick="switchTab('contact')"><span class="ic">⌖</span><span class="label">Contact</span></div>
+    <div class="nav-item admin-nav hidden" id="nav-admin" onclick="enterAdmin()"><span class="ic">⚙</span><span class="label">Admin</span></div>
+    <div class="sidebar-foot">
+      <div class="user-chip">
+        <div class="avatar" id="user-avatar">?</div>
+        <div class="info"><div class="name" id="user-name">—</div><div class="email" id="user-email">—</div></div>
+      </div>
+      <button class="logout" onclick="doLogout()">Se déconnecter</button>
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="search-wrap">
+        <input id="search-input" placeholder="Rechercher…" oninput="onSearch(this.value)">
+        <button class="search-clear" id="search-clear" onclick="clearSearch()">✕</button>
+        <div id="search-results" class="search-results hidden"></div>
+      </div>
+      <div class="notif-wrap">
+        <button class="notif-bell" onclick="toggleNotifications()">🔔<span class="notif-badge" id="notif-badge"></span></button>
+        <div class="notif-panel" id="notif-panel"></div>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="tab-panel active" id="panel-home">
+        <div class="home-artist">
+          <div class="page-head"><h2>Bienvenue, <span id="home-name">artiste</span></h2><p>Voici un aperçu de votre espace.</p></div>
+          <div class="grid grid-3">
+            <div class="card"><div class="cat">Projets</div><h3>Vos collaborations</h3><p>Suivez la progression en temps réel.</p></div>
+            <div class="card"><div class="cat">Messages</div><h3>Discussions sécurisées</h3><p>Filigrane et journal d'événements.</p></div>
+            <div class="card"><div class="cat">Beats</div><h3>Bibliothèque libre</h3><p>Écoutez la sélection du moment.</p></div>
+          </div>
+        </div>
+        <div class="home-spectator hidden">
+          <div class="page-head"><h2>🎧 Bienvenue, <span id="home-name-spec">auditeur</span></h2><p>Découvrez les créations ARTIVO.</p></div>
+          <div class="card" style="background:linear-gradient(135deg,#0a0a0a,#1a1a1a);color:#fff;padding:44px;text-align:center;margin-bottom:20px">
+            <div style="font-size:48px;margin-bottom:12px">🎵</div>
+            <h3 style="color:var(--gold-l);font-size:26px;margin-bottom:10px">Écoutez les beats</h3>
+            <p style="color:rgba(255,255,255,.75);margin-bottom:24px">Cliquez sur ▶ pour écouter.</p>
+            <button class="btn btn-gold" onclick="switchTab('beats')">♪ Ouvrir la bibliothèque</button>
+          </div>
+          <div class="grid grid-3" id="spectator-featured"></div>
+        </div>
+      </div>
+      <div class="tab-panel" id="panel-projects"></div>
+      <div class="tab-panel" id="panel-chat">
+        <div class="page-head"><h2>Discussion</h2><p>Échanges protégés.</p></div>
+        <div class="chat-layout">
+          <div class="contacts" id="contacts"></div>
+          <div class="chat-box">
+            <div class="chat-head">
+              <div class="avatar" id="chat-avatar">?</div>
+              <div><div id="chat-name">—</div><div style="font-size:11px;color:#1e8449">● En ligne</div></div>
+            </div>
+            <div class="chat-security-bar"><span>🔒 Protégé</span><span>Filigrane actif</span></div>
+            <div class="chat-messages" id="chat-messages" data-watermark=""></div>
+            <div class="chat-input">
+              <input id="chat-text" placeholder="Écrire…" onkeydown="if(event.key==='Enter')sendMessage()">
+              <button onclick="sendMessage()">Envoyer</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="tab-panel" id="panel-ideas">
+        <div class="page-head"><h2>Idées partagées</h2><p>Concepts proposés par la communauté.</p></div>
+        <div class="grid grid-3" id="ideas-grid"></div>
+      </div>
+      <div class="tab-panel" id="panel-beats">
+        <div class="page-head"><h2>Beats gratuits</h2><p>Libre d'utilisation.</p></div>
+        <div class="grid grid-3" id="beats-grid"></div>
+      </div>
+      <div class="tab-panel" id="panel-reviews">
+        <div class="page-head"><h2>Avis</h2><p>Partagez votre expérience.</p></div>
+        <div class="review-form">
+          <div class="stars" id="review-stars">
+            <span class="star" data-v="1">★</span><span class="star" data-v="2">★</span>
+            <span class="star" data-v="3">★</span><span class="star" data-v="4">★</span>
+            <span class="star" data-v="5">★</span>
+          </div>
+          <textarea id="review-text" rows="3" placeholder="Votre commentaire…"></textarea>
+          <button class="btn btn-gold" style="margin-top:12px" onclick="submitReview()">Publier</button>
+        </div>
+        <div id="reviews-list"></div>
+      </div>
+      <div class="tab-panel" id="panel-contact">
+        <div class="page-head"><h2>Nous trouver</h2><p>Koulamoutou, Gabon.</p></div>
+        <div class="map-wrap"><iframe src="https://www.google.com/maps?q=Koulamoutou,Gabon&output=embed" allowfullscreen loading="lazy"></iframe></div>
+        <div class="map-actions">
+          <a class="btn btn-gold" target="_blank" href="https://www.google.com/maps/dir/?api=1&destination=Koulamoutou,Gabon">🧭 Itinéraire</a>
+          <a class="btn btn-ghost" target="_blank" href="https://www.google.com/maps/search/?api=1&query=Koulamoutou,Gabon">Ouvrir dans Maps</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="view-admin" class="hidden">
+  <div class="admin-head">
+    <div><h1>Administration</h1></div>
+    <button class="btn-sm" onclick="exitAdmin()">← Retour</button>
+  </div>
+  <div class="admin-stats" id="admin-stats"></div>
+  <div class="admin-section"><div class="admin-section-head"><h3>Avis</h3></div><div id="admin-reviews"></div></div>
+  <div class="admin-section"><div class="admin-section-head"><h3>Utilisateurs</h3></div><div class="admin-search"><input id="admin-user-search" placeholder="Rechercher…" oninput="renderAdminUsers()"></div><div id="admin-users"></div></div>
+  <div class="admin-section"><div class="admin-section-head"><h3>Beats</h3><button class="btn-sm gold" onclick="adminNewBeat()">+ Nouveau beat</button></div><div id="admin-beats"></div></div>
+  <div class="admin-section"><div class="admin-section-head"><h3>Idées</h3><button class="btn-sm gold" onclick="adminNewIdea()">+ Nouvelle idée</button></div><div id="admin-ideas"></div></div>
+  <div class="admin-section global-msg">
+    <div class="admin-section-head"><h3>Message global</h3></div>
+    <textarea id="admin-global-text" rows="2" placeholder="Ex : Nouveau beat disponible !"></textarea>
+    <button class="btn-sm gold" onclick="adminSendGlobal()">Envoyer à tous</button>
+  </div>
+</div>
+
+<a class="wa-float" id="wa-btn" target="_blank" rel="noopener">
+  <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+</a>
+
+<div class="modal-backdrop" id="modal">
+  <div class="modal">
+    <h3 id="modal-title">Info</h3>
+    <div id="modal-body">…</div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = "https://fmbseksitoqmrffrfqcn.supabase.co";
+const SUPABASE_ANON_KEY = "COLLE_ICI_TA_CLE_ANON";
+
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+const CONFIG = {
+  WHATSAPP_NUMBER:"24174620184",
+  WHATSAPP_MSG:"Bonjour, je souhaite obtenir des informations sur ARTIVO et vos services.",
+  ADMIN_EMAIL:"ondolenouveaujunior@gmail.com",
+};
+
+let currentUser = null;
+let currentTab = 'home';
+let currentChatWith = null;
+let currentProjectId = null;
+let reviewDraft = { stars:0 };
+let currentAudio = null, currentAudioIdx = null;
+let realtimeChannel = null;
+let state = { beats:[], ideas:[], projects:[], reviews:[], contacts:[], notifications:[], allProfiles:[] };
+
+const $ = s => document.querySelector(s);
+const $$ = s => document.querySelectorAll(s);
+const esc = s => String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const initials = n => (n||'?').split(/\s+/).map(w=>w[0]).join('').toUpperCase().slice(0,2);
+const fmtTime = t => new Date(t).toLocaleString('fr-FR',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
+const fmtDur = s => Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+const getName = email => {
+  if(!email) return '?';
+  if(currentUser && email === currentUser.email) return currentUser.name;
+  const c = state.contacts.find(x => x.email === email) || state.allProfiles.find(x => x.email === email);
+  return c ? c.name : email;
+};
+
+function openModal(t, b){ $('#modal-title').textContent = t; $('#modal-body').innerHTML = b; $('#modal').classList.add('show'); }
+function closeModal(){ $('#modal').classList.remove('show'); }
+$('#wa-btn').href = `https://wa.me/${CONFIG.WHATSAPP_NUMBER}?text=${encodeURIComponent(CONFIG.WHATSAPP_MSG)}`;
+
+function showAuth(which){
+  ['login','signup','forgot','reset'].forEach(x=>$('#form-'+x).classList.add('hidden'));
+  $('#form-'+which).classList.remove('hidden');
+  $$('.auth-tabs button').forEach(b=>b.classList.remove('active'));
+  if(which==='login') $('#tab-login').classList.add('active');
+  if(which==='signup') $('#tab-signup').classList.add('active');
+  ['login-err','su-err','fp-err','reset-err'].forEach(id=>$('#'+id).textContent='');
+}
+
+async function doLogin(){
+  const email = $('#login-email').value.trim().toLowerCase();
+  const pass = $('#login-pass').value;
+  const err = $('#login-err'); err.textContent = '';
+  if(!email || !pass){ err.textContent = 'Champs requis.'; return; }
+  const { error } = await sb.auth.signInWithPassword({ email, password: pass });
+  if(error){ err.textContent = error.message === 'Invalid login credentials' ? 'Email ou mot de passe incorrect.' : error.message; return; }
+}
+
+async function doSignup(){
+  const name = $('#su-name').value.trim();
+  const email = $('#su-email').value.trim().toLowerCase();
+  const phone = $('#su-phone').value.trim();
+  const pass = $('#su-pass').value;
+  const role = document.querySelector('input[name="su-role"]:checked').value;
+  const err = $('#su-err'); err.textContent = '';
+  if(!name || !email || !phone || !pass){ err.textContent = 'Tous les champs requis.'; return; }
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ err.textContent = 'Email invalide.'; return; }
+  if(pass.length < 6){ err.textContent = 'Mot de passe : 6 caractères min.'; return; }
+  const { error } = await sb.auth.signUp({
+    email, password: pass,
+    options: { data: { name, phone, role } }
+  });
+  if(error){ err.textContent = error.message; return; }
+  openModal('📧 Vérifie ton email',
+    `Un email de confirmation a été envoyé à <b>${esc(email)}</b>.<br><br>
+     Clique sur le lien pour activer ton compte, puis connecte-toi.
+     <button class="btn btn-gold btn-block" style="margin-top:16px" onclick="closeModal();showAuth('login')">OK</button>`);
+  ['su-name','su-email','su-phone','su-pass'].forEach(id=>$('#'+id).value='');
+}
+
+async function doForgot(){
+  const email = $('#fp-email').value.trim().toLowerCase();
+  const err = $('#fp-err'); err.textContent = '';
+  if(!email){ err.textContent = 'Email requis.'; return; }
+  const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin });
+  if(error){ err.textContent = error.message; return; }
+  openModal('📧 Email envoyé',
+    `Si un compte existe pour <b>${esc(email)}</b>, tu recevras un lien de réinitialisation.
+     <button class="btn btn-gold btn-block" style="margin-top:16px" onclick="closeModal();showAuth('login')">OK</button>`);
+}
+
+async function doReset(){
+  const pass = $('#reset-pass').value;
+  const err = $('#reset-err'); err.textContent = '';
+  if(pass.length < 6){ err.textContent = '6 caractères min.'; return; }
+  const { error } = await sb.auth.updateUser({ password: pass });
+  if(error){ err.textContent = error.message; return; }
+  openModal('✅ Mot de passe changé', 'Tu peux maintenant te connecter.');
+  showAuth('login');
+}
+
+async function doLogout(){
+  stopPlay();
+  if(realtimeChannel){ sb.removeChannel(realtimeChannel); realtimeChannel = null; }
+  await sb.auth.signOut();
+}
+
+async function loadAll(){
+  const tasks = [
+    sb.from('beats').select('*').order('created_at'),
+    sb.from('ideas').select('*').order('created_at'),
+    sb.from('reviews').select('*').eq('visible', true).order('created_at', { ascending: false }),
+    sb.from('notifications').select('*').eq('user_email', currentUser.email).order('created_at', { ascending: false }).limit(50),
+  ];
+  if(currentUser.role !== 'spectator'){
+    tasks.push(sb.from('projects').select('*').order('created_at', { ascending: false }));
+    tasks.push(sb.rpc('get_artists'));
+  }
+  const results = await Promise.all(tasks);
+  state.beats = results[0].data || [];
+  state.ideas = results[1].data || [];
+  state.reviews = results[2].data || [];
+  state.notifications = results[3].data || [];
+  if(currentUser.role !== 'spectator'){
+    state.projects = results[4].data || [];
+    state.contacts = (results[5].data || []).filter(u => u.email !== currentUser.email);
+  }
+}
+
+async function reloadNotifications(){
+  const { data } = await sb.from('notifications').select('*').eq('user_email', currentUser.email).order('created_at', { ascending: false }).limit(50);
+  state.notifications = data || [];
+  updateNotifBadge();
+  if($('#notif-panel').classList.contains('show')) renderNotifications();
+}
+async function reloadReviews(){
+  const { data } = await sb.from('reviews').select('*').eq('visible', true).order('created_at', { ascending: false });
+  state.reviews = data || [];
+}
+async function reloadProjects(){
+  const { data } = await sb.from('projects').select('*').order('created_at', { ascending: false });
+  state.projects = data || [];
+}
+
+function setupRealtime(){
+  if(realtimeChannel){ sb.removeChannel(realtimeChannel); realtimeChannel = null; }
+  realtimeChannel = sb.channel('artivo-rt')
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'messages' }, async () => {
+      if(currentTab === 'chat') await renderChat();
+    })
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'notifications' }, async () => {
+      await reloadNotifications();
+    })
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'projects' }, async () => {
+      if(!currentUser || currentUser.role === 'spectator') return;
+      await reloadProjects();
+      if(currentTab === 'projects'){
+        if(currentProjectId) await renderProjectDetail(); else renderProjects();
+      }
+    })
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'reviews' }, async () => {
+      await reloadReviews();
+      if(currentTab === 'reviews') renderReviews();
+    })
+    .subscribe();
+}
+
+function updateNotifBadge(){
+  const unread = state.notifications.filter(n => !n.read).length;
+  const badge = $('#notif-badge');
+  if(unread > 0){ badge.textContent = unread > 9 ? '9+' : unread; badge.classList.add('show'); }
+  else badge.classList.remove('show');
+}
+function toggleNotifications(){
+  const panel = $('#notif-panel');
+  panel.classList.toggle('show');
+  if(panel.classList.contains('show')) renderNotifications();
+}
+function renderNotifications(){
+  const panel = $('#notif-panel');
+  const html = `
+    <div class="notif-panel-head">
+      <h4>Notifications</h4>
+      ${state.notifications.some(n=>!n.read) ? '<button onclick="markAllRead()">Tout lu</button>' : ''}
+    </div>
+    ${state.notifications.length ? state.notifications.map(n=>`
+      <div class="notif-item ${n.read?'read':'unread'}" onclick="openNotification('${n.id}')">
+        <div class="notif-icon">${({message:'✉',project:'⊞',review:'★',welcome:'👋',global:'📢'})[n.type]||'ℹ'}</div>
+        <div class="notif-content">
+          <div class="notif-title">${esc(n.title)}</div>
+          <div class="notif-body">${esc(n.body)}</div>
+          <div class="notif-time">${fmtTime(n.created_at)}</div>
+        </div>
+      </div>`).join('') : '<div class="notif-empty">Aucune notification</div>'}`;
+  panel.innerHTML = html;
+}
+async function openNotification(id){
+  const n = state.notifications.find(x => x.id === id);
+  if(!n) return;
+  await sb.from('notifications').update({ read: true }).eq('id', id);
+  await reloadNotifications();
+  closeNotifications();
+  if(n.link && n.link.startsWith('tab:')) switchTab(n.link.slice(4));
+}
+function closeNotifications(){ $('#notif-panel').classList.remove('show'); }
+async function markAllRead(){
+  await sb.from('notifications').update({ read: true }).eq('user_email', currentUser.email).eq('read', false);
+  await reloadNotifications();
+}
+document.addEventListener('click', e => {
+  const wrap = document.querySelector('.notif-wrap');
+  if(wrap && !wrap.contains(e.target)) closeNotifications();
+});
+
+async function enterApp(){
+  $('#view-auth').classList.add('hidden');
+  $('#view-admin').classList.add('hidden');
+  $('#view-app').classList.remove('hidden');
+  $('#user-name').textContent = currentUser.name;
+  $('#user-email').textContent = currentUser.email;
+  $('#user-avatar').textContent = initials(currentUser.name);
+  $('#chat-messages').setAttribute('data-watermark', currentUser.email);
+
+  $('#nav-admin').classList.toggle('hidden', currentUser.role !== 'admin');
+
+  if(currentUser.role === 'spectator'){
+    $('#nav-projects').style.display = 'none';
+    $('#nav-chat').style.display = 'none';
+    document.querySelector('.home-artist').classList.add('hidden');
+    document.querySelector('.home-spectator').classList.remove('hidden');
+    $('#home-name-spec').textContent = currentUser.name.split(' ')[0];
+  } else {
+    $('#nav-projects').style.display = '';
+    $('#nav-chat').style.display = '';
+    document.querySelector('.home-artist').classList.remove('hidden');
+    document.querySelector('.home-spectator').classList.add('hidden');
+    $('#home-name').textContent = currentUser.name.split(' ')[0];
+  }
+
+  await loadAll();
+  renderBeats(); renderIdeas(); renderReviews(); updateNotifBadge();
+  if(currentUser.role === 'spectator') renderSpectatorFeatured();
+  else renderContacts();
+  setupRealtime();
+}
+
+function switchTab(tab){
+  if(currentUser.role === 'spectator' && (tab === 'chat' || tab === 'projects')) tab = 'home';
+  if(tab !== 'beats') stopPlay();
+  currentTab = tab;
+  $$('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.tab === tab));
+  $$('.tab-panel').forEach(p => p.classList.remove('active'));
+  $('#panel-'+tab).classList.add('active');
+  if(tab === 'chat') renderChat();
+  if(tab === 'reviews') renderReviews();
+  if(tab === 'projects'){ if(currentProjectId) renderProjectDetail(); else renderProjects(); }
+  closeNotifications();
+}
+
+function buildSearchIndex(){
+  const arr = [];
+  state.ideas.forEach(i => arr.push({ type:'Idée', title:i.title, desc:i.desc, cat:i.cat }));
+  state.beats.forEach(b => arr.push({ type:'Beat', title:b.title, desc:`${b.genre||''} · ${b.bpm||''} BPM`, cat:b.genre||'' }));
+  if(currentUser.role !== 'spectator'){
+    state.contacts.forEach(u => arr.push({ type:'Artiste', title:u.name, desc:u.email, cat:'Artiste' }));
+  }
+  return arr;
+}
+function onSearch(q){
+  const res = $('#search-results'), clearBtn = $('#search-clear');
+  if(!q.trim()){ res.classList.add('hidden'); clearBtn.classList.remove('show'); return; }
+  clearBtn.classList.add('show');
+  const lq = q.toLowerCase();
+  const matches = buildSearchIndex().filter(x =>
+    x.title.toLowerCase().includes(lq) || (x.desc||'').toLowerCase().includes(lq) || (x.cat||'').toLowerCase().includes(lq)
+  ).slice(0, 10);
+  res.classList.remove('hidden');
+  if(!matches.length){ res.classList.add('empty'); res.innerHTML = `Aucun résultat pour « ${esc(q)} »`; return; }
+  res.classList.remove('empty');
+  res.innerHTML = matches.map(m => `
+    <div class="search-result" onclick="handleSearchClick('${m.type}')">
+      <div class="r-cat">${esc(m.type)} · ${esc(m.cat)}</div>
+      <div><b>${esc(m.title)}</b> — ${esc((m.desc||'').slice(0, 60))}</div>
+    </div>`).join('');
+}
+function handleSearchClick(type){
+  clearSearch();
+  if(type === 'Idée') switchTab('ideas');
+  if(type === 'Beat') switchTab('beats');
+  if(type === 'Artiste') switchTab('chat');
+}
+function clearSearch(){
+  $('#search-input').value = '';
+  $('#search-results').classList.add('hidden');
+  $('#search-clear').classList.remove('show');
+}
+
+function renderIdeas(){
+  $('#ideas-grid').innerHTML = state.ideas.map(i => `
+    <div class="card"><div class="cat">${esc(i.cat)}</div><h3>${esc(i.title)}</h3><p>${esc(i.desc)}</p></div>`).join('');
+}
+function renderBeats(){
+  $('#beats-grid').innerHTML = state.beats.map((b, i) => `
+    <div class="card">
+      <div class="cat">${esc(b.genre)}</div><h3>${esc(b.title)}</h3>
+      <div class="player-row">
+        <button class="play-btn" id="play-${i}" onclick="togglePlay(${i})">▶</button>
+        <div class="player-bar" onclick="seekAudio(${i}, event)"><div class="player-fill" id="fill-${i}"></div></div>
+        <span class="player-time" id="time-${i}">0:00</span>
+      </div>
+      <div class="meta"><span>${b.bpm||''} BPM</span><span>${esc(b.dur||'')}</span></div>
+    </div>`).join('');
+  if(currentAudioIdx !== null){
+    const btn = document.getElementById('play-'+currentAudioIdx);
+    if(btn) btn.textContent = (currentAudio && !currentAudio.paused) ? '❚❚' : '▶';
+  }
+}
+function renderSpectatorFeatured(){
+  const el = $('#spectator-featured'); if(!el) return;
+  el.innerHTML = state.beats.slice(0, 3).map(b => {
+    const realIdx = state.beats.findIndex(x => x.id === b.id);
+    return `<div class="card"><div class="cat">${esc(b.genre)}</div><h3>${esc(b.title)}</h3>
+      <div class="player-row">
+        <button class="play-btn" id="play-${realIdx}" onclick="togglePlay(${realIdx})">▶</button>
+        <div class="player-bar" onclick="seekAudio(${realIdx}, event)"><div class="player-fill" id="fill-${realIdx}"></div></div>
+        <span class="player-time" id="time-${realIdx}">0:00</span>
+      </div></div>`;
+  }).join('');
+}
+function togglePlay(i){
+  const beat = state.beats[i]; if(!beat) return;
+  if(currentAudioIdx === i && currentAudio && !currentAudio.paused){ currentAudio.pause(); updatePlayBtn(i, false); return; }
+  if(currentAudio){ currentAudio.pause(); if(currentAudioIdx !== null) updatePlayBtn(currentAudioIdx, false); currentAudio = null; currentAudioIdx = null; }
+  if(!beat.url){ openModal('Audio indisponible','Pas de fichier audio.'); return; }
+  const btn = document.getElementById('play-'+i);
+  if(btn) btn.textContent = '…';
+  const audio = new Audio(beat.url);
+  audio.play().then(() => {
+    currentAudio = audio; currentAudioIdx = i; updatePlayBtn(i, true);
+    audio.addEventListener('timeupdate', () => {
+      const fill = document.getElementById('fill-'+i), time = document.getElementById('time-'+i);
+      if(fill && audio.duration) fill.style.width = (audio.currentTime/audio.duration*100)+'%';
+      if(time) time.textContent = fmtDur(audio.currentTime);
+    });
+    audio.addEventListener('ended', () => { updatePlayBtn(i, false); const f = document.getElementById('fill-'+i); if(f) f.style.width='0%'; const t = document.getElementById('time-'+i); if(t) t.textContent='0:00'; currentAudio = null; currentAudioIdx = null; });
+  }).catch(() => { updatePlayBtn(i, false); openModal('Erreur audio','Lecture impossible.'); });
+}
+function seekAudio(i, e){
+  if(currentAudioIdx !== i || !currentAudio || !currentAudio.duration) return;
+  const rect = e.currentTarget.getBoundingClientRect();
+  currentAudio.currentTime = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width)) * currentAudio.duration;
+}
+function updatePlayBtn(i, playing){ const btn = document.getElementById('play-'+i); if(btn) btn.textContent = playing ? '❚❚' : '▶'; }
+function stopPlay(){
+  if(currentAudio){
+    currentAudio.pause(); currentAudio.currentTime = 0;
+    if(currentAudioIdx !== null){
+      updatePlayBtn(currentAudioIdx, false);
+      const f = document.getElementById('fill-'+currentAudioIdx); if(f) f.style.width='0%';
+      const t = document.getElementById('time-'+currentAudioIdx); if(t) t.textContent='0:00';
+    }
+    currentAudio = null; currentAudioIdx = null;
+  }
+}
+
+function renderProjects(){
+  const mine = state.projects.filter(p => p.owner_email === currentUser.email || (p.collaborators || []).includes(currentUser.email));
+  $('#panel-projects').innerHTML = `
+    <div class="page-head"><h2>Mes projets</h2><p>Suivez la progression.</p></div>
+    <button class="btn btn-gold" style="margin-bottom:20px" onclick="openNewProjectModal()">+ Nouveau projet</button>
+    <div class="grid grid-3">
+      ${mine.length ? mine.map(p => `
+        <div class="card" style="cursor:pointer" onclick="openProject('${p.id}')">
+          <div class="cat">${esc(p.status)}</div><h3>${esc(p.title)}</h3>
+          <p>${esc((p.description||'').slice(0, 80))}</p>
+          <div style="margin-top:12px">
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span>Progression</span><b>${p.progress}%</b></div>
+            <div style="height:8px;background:#eee;border-radius:4px;overflow:hidden">
+              <div style="height:100%;width:${p.progress}%;background:linear-gradient(90deg,#d4af37,#c9a961)"></div>
+            </div>
+          </div>
+          <div class="meta"><span>👥 ${(p.collaborators||[]).length + 1}</span><span>${fmtTime(p.created_at).split(' ')[0]}</span></div>
+        </div>`).join('') : '<p class="muted" style="grid-column:1/-1;text-align:center;padding:20px">Aucun projet.</p>'}
+    </div>`;
+  currentProjectId = null;
+}
+function openNewProjectModal(){
+  openModal('Nouveau projet', `
+    <div class="form-group"><label>Titre</label><input id="np-title"></div>
+    <div class="form-group"><label>Description</label><textarea id="np-desc" rows="2"></textarea></div>
+    <div class="form-group"><label>Collaborateurs</label>
+      <div style="max-height:150px;overflow-y:auto;border:1px solid #ddd;border-radius:8px;padding:10px;background:#fff">
+        ${state.contacts.length ? state.contacts.map(u => `
+          <label style="display:flex;gap:8px;align-items:center;padding:4px;cursor:pointer;font-size:14px">
+            <input type="checkbox" value="${u.email}" class="np-collab" style="width:auto"> ${esc(u.name)}
+          </label>`).join('') : '<p class="muted">Aucun artiste disponible.</p>'}
+      </div>
+    </div>
+    <button class="btn btn-gold btn-block" onclick="createProject()">Créer</button>
+    <button class="btn btn-ghost btn-block" style="margin-top:8px" onclick="closeModal()">Annuler</button>`);
+}
+async function createProject(){
+  const title = $('#np-title').value.trim();
+  const desc = $('#np-desc').value.trim();
+  if(!title){ openModal('Erreur','Titre requis.'); return; }
+  const collabs = [...document.querySelectorAll('.np-collab:checked')].map(c => c.value);
+  const { error } = await sb.from('projects').insert({
+    title, description: desc, owner_email: currentUser.email, collaborators: collabs
+  });
+  if(error){ openModal('Erreur', error.message); return; }
+  closeModal();
+  await reloadProjects();
+  renderProjects();
+}
+async function openProject(id){ currentProjectId = id; await renderProjectDetail(); }
+async function renderProjectDetail(){
+  const { data: p } = await sb.from('projects').select('*').eq('id', currentProjectId).single();
+  if(!p){ renderProjects(); return; }
+  const { data: updates } = await sb.from('project_updates').select('*').eq('project_id', currentProjectId).order('created_at', { ascending: false });
+  $('#panel-projects').innerHTML = `
+    <div style="margin-bottom:16px"><button class="btn btn-ghost" onclick="currentProjectId=null;renderProjects()">← Retour</button></div>
+    <div class="page-head"><h2>${esc(p.title)}</h2><p>${esc(p.description||'')}</p></div>
+    <div class="card" style="margin-bottom:20px">
+      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px;margin-bottom:16px">
+        <div><span class="muted">Propriétaire</span><br><b>${esc(getName(p.owner_email))}</b></div>
+        <div><span class="muted">Statut</span><br><b>${esc(p.status)}</b></div>
+        <div><span class="muted">Équipe</span><br><b>${(p.collaborators||[]).length + 1} membres</b></div>
+      </div>
+      <div style="font-size:13px;color:var(--muted);margin-bottom:8px">👥 ${[p.owner_email, ...(p.collaborators||[])].map(getName).map(esc).join(' · ')}</div>
+      <div>
+        <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px"><span>Progression</span><b style="color:var(--gold-d)">${p.progress}%</b></div>
+        <div style="height:12px;background:#eee;border-radius:6px;overflow:hidden">
+          <div style="height:100%;width:${p.progress}%;background:linear-gradient(90deg,#d4af37,#c9a961)"></div>
+        </div>
+      </div>
+    </div>
+    <div class="review-form">
+      <h3 style="margin-bottom:12px">Mise à jour</h3>
+      <textarea id="upd-text" rows="2" placeholder="Décrivez l'avancement…"></textarea>
+      <div style="display:flex;gap:10px;margin-top:12px;align-items:center;flex-wrap:wrap">
+        <label style="font-size:13px">Avancement : <input id="upd-progress" type="number" min="0" max="100" value="${p.progress}" style="width:80px;display:inline-block;margin-left:6px"> %</label>
+        <select id="upd-status" style="width:auto">
+          <option${p.status==='En cours'?' selected':''}>En cours</option>
+          <option${p.status==='En pause'?' selected':''}>En pause</option>
+          <option${p.status==='Terminé'?' selected':''}>Terminé</option>
+        </select>
+        <button class="btn btn-gold" onclick="addProjectUpdate()">Publier</button>
+      </div>
+    </div>
+    <h3 style="margin:20px 0 12px">Journal de bord</h3>
+    ${(updates||[]).map(u => `
+      <div class="review-item">
+        <div class="review-head"><span class="who">${esc(getName(u.author_email))}</span><span class="date">${fmtTime(u.created_at)}</span></div>
+        <div class="review-body">${esc(u.body)}</div>
+        <div class="muted" style="margin-top:8px">📊 Avancement : ${u.progress}%</div>
+      </div>`).join('')}`;
+}
+async function addProjectUpdate(){
+  const text = $('#upd-text').value.trim();
+  const progress = Math.max(0, Math.min(100, parseInt($('#upd-progress').value)||0));
+  const status = $('#upd-status').value;
+  if(!text){ openModal('Erreur','Décris la mise à jour.'); return; }
+  await sb.from('project_updates').insert({ project_id: currentProjectId, author_email: currentUser.email, body: text, progress });
+  await sb.from('projects').update({ progress, status }).eq('id', currentProjectId);
+  await reloadProjects();
+  await renderProjectDetail();
+}
+
+function renderContacts(){
+  $('#contacts').innerHTML = state.contacts.map(u => `
+    <div class="contact ${currentChatWith === u.email ? 'active' : ''}" onclick="openChat('${u.email}')">
+      <div class="avatar">${initials(u.name)}</div>
+      <div style="flex:1;min-width:0"><div class="name">${esc(u.name)}</div><div class="preview">${esc(u.email)}</div></div>
+    </div>`).join('');
+  if(!currentChatWith && state.contacts.length) openChat(state.contacts[0].email);
+}
+function openChat(email){
+  currentChatWith = email;
+  const u = state.contacts.find(x => x.email === email);
+  if(!u) return;
+  $('#chat-name').textContent = u.name;
+  $('#chat-avatar').textContent = initials(u.name);
+  renderChat();
+  renderContacts();
+}
+async function renderChat(){
+  if(!currentChatWith) return;
+  const { data: msgs } = await sb.from('messages').select('*')
+    .or(`and(sender_email.eq.${currentUser.email},receiver_email.eq.${currentChatWith}),and(sender_email.eq.${currentChatWith},receiver_email.eq.${currentUser.email}),and(sender_email.eq.${currentChatWith},receiver_email.is.null)`)
+    .order('created_at', { ascending: true });
+  const box = $('#chat-messages');
+  box.innerHTML = (msgs || []).map(m => {
+    if(m.is_system) return `<div class="msg system"><div class="bubble">${esc(m.body)}</div></div>`;
+    const out = m.sender_email === currentUser.email;
+    return `<div class="msg ${out?'out':'in'}"><div class="bubble">${esc(m.body)}</div><div class="time">${fmtTime(m.created_at)}</div></div>`;
+  }).join('');
+  box.scrollTop = box.scrollHeight;
+}
+async function sendMessage(){
+  const input = $('#chat-text'); const text = input.value.trim();
+  if(!text || !currentChatWith) return;
+  input.value = '';
+  await sb.from('messages').insert({ sender_email: currentUser.email, receiver_email: currentChatWith, body: text });
+  await renderChat();
+}
+async function pushChatEvent(text){
+  if(!currentChatWith) return;
+  await sb.from('messages').insert({ sender_email: currentUser.email, receiver_email: currentChatWith, body: text, is_system: true });
+  if(currentTab === 'chat') await renderChat();
+}
+document.addEventListener('visibilitychange', () => {
+  if(currentTab !== 'chat' || !currentUser || !currentChatWith) return;
+  pushChatEvent(document.hidden ? `⚠️ ${currentUser.name} a quitté la conversation` : `↩️ ${currentUser.name} est revenu`);
+});
+document.addEventListener('copy', () => {
+  if(currentTab !== 'chat' || !currentUser || !currentChatWith) return;
+  pushChatEvent(`📋 ${currentUser.name} a copié`);
+});
+document.addEventListener('contextmenu', e => {
+  if(currentTab !== 'chat' || !currentUser || !currentChatWith) return;
+  e.preventDefault();
+  pushChatEvent(`🚫 ${currentUser.name} a tenté clic droit`);
+});
+
+$$('#review-stars .star').forEach(s => {
+  s.onclick = () => {
+    reviewDraft.stars = parseInt(s.dataset.v);
+    $$('#review-stars .star').forEach(x => x.classList.toggle('active', parseInt(x.dataset.v) <= reviewDraft.stars));
+  };
+});
+async function submitReview(){
+  const text = $('#review-text').value.trim();
+  if(!reviewDraft.stars){ openModal('Note manquante','Sélectionne 1 à 5 étoiles.'); return; }
+  if(text.length < 3){ openModal('Trop court','Au moins 3 caractères.'); return; }
+  const { error } = await sb.from('reviews').insert({
+    author_email: currentUser.email, author_name: currentUser.name, stars: reviewDraft.stars, body: text
+  });
+  if(error){ openModal('Erreur', error.message); return; }
+  reviewDraft = { stars: 0 }; $('#review-text').value = '';
+  $$('#review-stars .star').forEach(x => x.classList.remove('active'));
+  await reloadReviews();
+  renderReviews();
+  openModal('Merci !','Ton avis est publié.');
+}
+function renderReviews(){
+  $('#reviews-list').innerHTML = state.reviews.length ? state.reviews.map(r => `
+    <div class="review-item">
+      <div class="review-head"><span class="who">${esc(r.author_name)}</span><span class="date">${fmtTime(r.created_at)}</span></div>
+      <div class="review-stars">${'★'.repeat(r.stars)}${'☆'.repeat(5-r.stars)}</div>
+      <div class="review-body">${esc(r.body)}</div>
+    </div>`).join('') : '<p class="muted" style="text-align:center;padding:20px">Aucun avis.</p>';
+}
+
+function enterAdmin(){
+  if(!currentUser || currentUser.role !== 'admin') return;
+  stopPlay();
+  $('#view-app').classList.add('hidden');
+  $('#view-admin').classList.remove('hidden');
+  renderAdmin();
+}
+function exitAdmin(){ enterApp(); }
+async function renderAdmin(){
+  const [profiles, reviews, beats, ideas] = await Promise.all([
+    sb.from('profiles').select('*').order('created_at', { ascending: false }),
+    sb.from('reviews').select('*').order('created_at', { ascending: false }),
+    sb.from('beats').select('*').order('created_at'),
+    sb.from('ideas').select('*').order('created_at'),
+  ]);
+  state.allProfiles = profiles.data || [];
+  const stats = [
+    { l:'Utilisateurs', v:state.allProfiles.length },
+    { l:'Artistes', v:state.allProfiles.filter(u=>u.role==='user'&&!u.banned).length },
+    { l:'Spectateurs', v:state.allProfiles.filter(u=>u.role==='spectator'&&!u.banned).length },
+    { l:'Bannis', v:state.allProfiles.filter(u=>u.banned).length },
+    { l:'Avis', v:(reviews.data||[]).length },
+    { l:'Beats', v:(beats.data||[]).length },
+    { l:'Idées', v:(ideas.data||[]).length },
+  ];
+  $('#admin-stats').innerHTML = stats.map(s => `<div class="stat"><div class="v">${s.v}</div><div class="l">${s.l}</div></div>`).join('');
+
+  $('#admin-reviews').innerHTML = (reviews.data||[]).length ? reviews.data.map(r => `
+    <div class="admin-row">
+      <div class="info"><b>${esc(r.author_name)}</b> · ${'★'.repeat(r.stars)} · ${r.visible?'✅':'🚫'}<br><small>${esc(r.body.slice(0,100))}…</small></div>
+      <div class="actions">
+        <button class="btn-sm" onclick="adminToggleReview('${r.id}', ${!r.visible})">${r.visible?'Masquer':'Publier'}</button>
+        <button class="btn-sm danger" onclick="adminDeleteReview('${r.id}')">Supprimer</button>
+      </div>
+    </div>`).join('') : '<div class="admin-empty">Aucun avis.</div>';
+
+  renderAdminUsers();
+  $('#admin-beats').innerHTML = (beats.data||[]).map(b => `
+    <div class="admin-row">
+      <div class="info"><b>${esc(b.title)}</b> — ${esc(b.genre||'')} · ${b.bpm||''} BPM · ${esc(b.dur||'')}</div>
+      <div class="actions">
+        <button class="btn-sm danger" onclick="adminDeleteBeat('${b.id}')">Supprimer</button>
+      </div>
+    </div>`).join('') || '<div class="admin-empty">Aucun beat.</div>';
+
+  $('#admin-ideas').innerHTML = (ideas.data||[]).map(it => `
+    <div class="admin-row">
+      <div class="info"><b>${esc(it.title)}</b> — ${esc(it.cat||'')}<br><small>${esc(it.desc||'')}</small></div>
+      <div class="actions">
+        <button class="btn-sm danger" onclick="adminDeleteIdea('${it.id}')">Supprimer</button>
+      </div>
+    </div>`).join('') || '<div class="admin-empty">Aucune idée.</div>';
+}
+function renderAdminUsers(){
+  const q = ($('#admin-user-search')?.value || '').toLowerCase().trim();
+  let users = state.allProfiles.slice();
+  if(q) users = users.filter(u => u.email.toLowerCase().includes(q) || u.name.toLowerCase().includes(q));
+  $('#admin-users').innerHTML = users.map(u => `
+    <div class="admin-row">
+      <div class="info"><b>${esc(u.name)}</b>${u.banned?'<span class="banned-tag">BANNI</span>':''} — ${esc(u.email)}<br><small>${u.role}${u.phone?' · '+esc(u.phone):''}</small></div>
+      <div class="actions">
+        ${u.email !== CONFIG.ADMIN_EMAIL ? `
+          <button class="btn-sm" onclick="adminToggleBan('${u.email}', ${!u.banned})">${u.banned?'Débannir':'Bannir'}</button>
+        ` : '<small style="color:rgba(255,255,255,.4)">Compte admin</small>'}
+      </div>
+    </div>`).join('') || '<div class="admin-empty">Aucun utilisateur.</div>';
+}
+async function adminToggleReview(id, visible){ await sb.from('reviews').update({ visible }).eq('id', id); renderAdmin(); }
+async function adminDeleteReview(id){ if(!confirm('Supprimer ?')) return; await sb.from('reviews').delete().eq('id', id); renderAdmin(); }
+async function adminToggleBan(email, banned){ await sb.from('profiles').update({ banned }).eq('email', email); renderAdmin(); }
+async function adminDeleteBeat(id){ if(!confirm('Supprimer ?')) return; await sb.from('beats').delete().eq('id', id); renderAdmin(); }
+async function adminDeleteIdea(id){ if(!confirm('Supprimer ?')) return; await sb.from('ideas').delete().eq('id', id); renderAdmin(); }
+function adminNewBeat(){
+  openModal('Nouveau beat', `
+    <div class="form-group"><label>Titre</label><input id="nb-title"></div>
+    <div class="form-group"><label>Genre</label><input id="nb-genre"></div>
+    <div class="form-group"><label>BPM</label><input id="nb-bpm" type="number" value="120"></div>
+    <div class="form-group"><label>Durée (mm:ss)</label><input id="nb-dur" value="3:00"></div>
+    <div class="form-group"><label>URL du MP3</label><input id="nb-url"></div>
+    <button class="btn btn-gold btn-block" onclick="adminSaveBeat()">Enregistrer</button>
+    <button class="btn btn-ghost btn-block" style="margin-top:8px" onclick="closeModal()">Annuler</button>`);
+}
+async function adminSaveBeat(){
+  const title = $('#nb-title').value.trim();
+  const genre = $('#nb-genre').value.trim();
+  if(!title){ openModal('Erreur','Titre requis.'); return; }
+  await sb.from('beats').insert({
+    title, genre, bpm: parseInt($('#nb-bpm').value)||120,
+    dur: $('#nb-dur').value.trim()||'3:00', url: $('#nb-url').value.trim()
+  });
+  closeModal();
+  const { data } = await sb.from('beats').select('*').order('created_at');
+  state.beats = data || [];
+  renderBeats();
+  renderAdmin();
+}
+function adminNewIdea(){
+  openModal('Nouvelle idée', `
+    <div class="form-group"><label>Titre</label><input id="ni-title"></div>
+    <div class="form-group"><label>Catégorie</label><input id="ni-cat"></div>
+    <div class="form-group"><label>Description</label><textarea id="ni-desc" rows="3"></textarea></div>
+    <button class="btn btn-gold btn-block" onclick="adminSaveIdea()">Enregistrer</button>
+    <button class="btn btn-ghost btn-block" style="margin-top:8px" onclick="closeModal()">Annuler</button>`);
+}
+async function adminSaveIdea(){
+  const title = $('#ni-title').value.trim(), cat = $('#ni-cat').value.trim(), desc = $('#ni-desc').value.trim();
+  if(!title){ openModal('Erreur','Titre requis.'); return; }
+  await sb.from('ideas').insert({ title, cat, desc });
+  closeModal();
+  const { data } = await sb.from('ideas').select('*').order('created_at');
+  state.ideas = data || [];
+  renderIdeas();
+  renderAdmin();
+}
+async function adminSendGlobal(){
+  const text = ($('#admin-global-text').value || '').trim();
+  if(!text){ openModal('Erreur','Écris un message.'); return; }
+  const targets = state.allProfiles.filter(u => !u.banned);
+  const inserts = targets.map(u => ({
+    user_email: u.email, type:'global', title:'📢 Annonce ARTIVO', body: text, link:'tab:home'
+  }));
+  await sb.from('notifications').insert(inserts);
+  $('#admin-global-text').value = '';
+  openModal('Envoyé', `Notification envoyée à <b>${targets.length}</b> utilisateur(s).`);
+}
+
+async function loadProfileAndEnter(userId){
+  const { data: profile, error } = await sb.from('profiles').select('*').eq('id', userId).single();
+  if(error || !profile){ console.error('Profile error', error); return; }
+  if(profile.banned){
+    await sb.auth.signOut();
+    openModal('Compte banni', 'Ce compte a été banni.');
+    return;
+  }
+  currentUser = profile;
+  await enterApp();
+}
+
+sb.auth.onAuthStateChange(async (event, session) => {
+  if(event === 'SIGNED_IN' && session){ await loadProfileAndEnter(session.user.id); }
+  if(event === 'SIGNED_OUT'){
+    currentUser = null;
+    if(realtimeChannel){ sb.removeChannel(realtimeChannel); realtimeChannel = null; }
+    $('#view-app').classList.add('hidden');
+    $('#view-admin').classList.add('hidden');
+    $('#view-auth').classList.remove('hidden');
+    $('#login-pass').value = '';
+    closeNotifications();
+  }
+  if(event === 'PASSWORD_RECOVERY'){ showAuth('reset'); }
+});
+
+(async () => {
+  const { data: { session } } = await sb.auth.getSession();
+  if(session){ await loadProfileAndEnter(session.user.id); }
+})();
+</script>
+</body>
+</html>
