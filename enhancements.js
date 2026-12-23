@@ -233,3 +233,16 @@ window.onSearch = async function(q){
 };
 
 console.log('✅ Enhancements loaded : legal links, reports, voice limit, search posts');
+// ============ GOOGLE ANALYTICS ============
+(function loadGA(){
+  const GA_ID = "G-XXXXXXXXXX"; // ← remplace par ton ID
+  if(!GA_ID.startsWith('G-')) return;
+  const s = document.createElement('script');
+  s.async = true;
+  s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID;
+  document.head.appendChild(s);
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = function(){ window.dataLayer.push(arguments); };
+  gtag('js', new Date());
+  gtag('config', GA_ID);
+})();
