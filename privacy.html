@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Politique de confidentialité — ARTIVO</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,'Inter',sans-serif;background:#faf8f3;color:#1a1a1a;line-height:1.65;font-size:15px}
+.container{max-width:720px;margin:0 auto;padding:36px 22px 60px}
+.brand{font-family:'Playfair Display',serif;font-weight:700;font-size:22px;letter-spacing:.12em;color:#0a0a0a;display:flex;align-items:center;gap:10px;margin-bottom:30px}
+.brand-mark{width:32px;height:32px;background:linear-gradient(135deg,#d4af37,#8a6d2f);border-radius:8px;color:#fff;display:grid;place-items:center;font-size:15px}
+h1{font-family:'Playfair Display',serif;font-size:32px;margin-bottom:8px}
+.subtitle{color:#6b6b6b;font-size:13px;margin-bottom:26px}
+h2{font-family:'Playfair Display',serif;font-size:20px;margin:32px 0 12px;color:#0a0a0a}
+p{margin-bottom:14px;color:#333}
+ul{padding-left:22px;margin-bottom:16px}
+li{margin-bottom:6px;color:#333}
+.card{background:#fff;border:1px solid rgba(201,169,97,.25);border-radius:14px;padding:22px;margin-bottom:18px}
+.card h3{font-size:15px;margin:0 0 8px;color:#8a6d2f}
+.back-btn{display:inline-flex;align-items:center;gap:8px;padding:12px 22px;border-radius:10px;background:linear-gradient(135deg,#d4af37,#c9a961);color:#fff;text-decoration:none;font-weight:500;font-size:14px;margin-bottom:28px}
+.highlight{background:rgba(201,169,97,.12);border-left:3px solid #c9a961;padding:12px 16px;border-radius:6px;font-size:14px;margin:16px 0}
+table{width:100%;border-collapse:collapse;font-size:13px;margin:12px 0}
+th,td{padding:8px 10px;text-align:left;border-bottom:1px solid #f0ede5}
+th{background:#faf8f3;font-weight:600}
+.foot{margin-top:40px;padding-top:20px;border-top:1px solid rgba(201,169,97,.2);text-align:center;font-size:12px;color:#6b6b6b}
+.foot a{color:#8a6d2f;text-decoration:none;margin:0 8px}
+</style>
+</head>
+<body>
+<div class="container">
+  <a href="./" class="back-btn">← Retour à ARTIVO</a>
+  <div class="brand"><span class="brand-mark">A</span>ARTIVO</div>
+  
+  <h1>Politique de confidentialité</h1>
+  <p class="subtitle">Dernière mise à jour : décembre 2024</p>
+
+  <div class="highlight">
+    <strong>En résumé :</strong> nous collectons uniquement le nécessaire pour faire fonctionner ARTIVO. Tes données sont stockées dans l'Union européenne (Irlande). Nous ne vendons rien, nous ne partageons rien avec des publicitaires, nous ne traçons pas ton comportement au-delà de ce qui est utile au service.
+  </div>
+
+  <h2>1. Qui sommes-nous ?</h2>
+  <p>ARTIVO est une plateforme gratuite de collaboration artistique accessible à l'adresse <strong>artivo</strong> (site hébergé via GitHub Pages) et via notre application installable (PWA). Le responsable du traitement des données est l'éditeur d'ARTIVO, joignable à l'adresse WhatsApp <strong>+241 74 62 01 84</strong>.</p>
+
+  <h2>2. Quelles données collectons-nous ?</h2>
+  <p>Nous collectons uniquement les données strictement nécessaires :</p>
+
+  <div class="card">
+    <h3>Données de compte</h3>
+    <table>
+      <tr><th>Donnée</th><th>Obligatoire</th><th>Pourquoi</th></tr>
+      <tr><td>Email</td><td>Oui</td><td>Connexion, confirmation, récupération de mot de passe</td></tr>
+      <tr><td>Nom d'artiste</td><td>Oui</td><td>Affichage public dans les recherches et discussions</td></tr>
+      <tr><td>Téléphone</td><td>Oui</td><td>Contact SMS de secours (mot de passe oublié)</td></tr>
+      <tr><td>Mot de passe</td><td>Oui</td><td>Haché de manière irréversible, jamais lisible en clair</td></tr>
+      <tr><td>Photo de profil</td><td>Non</td><td>Affichage dans l'app (visible par les autres utilisateurs)</td></tr>
+      <tr><td>Rôle (artiste/spectateur/admin)</td><td>Oui</td><td>Fonctionnement interne</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>Contenus que tu crées</h3>
+    <ul>
+      <li><strong>Messages</strong> échangés dans le chat</li>
+      <li><strong>Messages vocaux</strong> (fichiers audio stockés sur Supabase Storage)</li>
+      <li><strong>Publications</strong> dans le fil Actus (textes, photos, audio)</li>
+      <li><strong>Enregistrements</strong> réalisés dans le Studio</li>
+      <li><strong>Projets collaboratifs</strong> et mises à jour</li>
+      <li><strong>Avis</strong> laissés sur la plateforme</li>
+      <li><strong>Signalements</strong> que tu envoies (motif, détails)</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>Données techniques</h3>
+    <ul>
+      <li>Adresse IP (collectée par Supabase et GitHub pour la sécurité, conservée 7 jours max)</li>
+      <li>Type d'appareil, navigateur (via User-Agent, pour diagnostiquer les bugs)</li>
+      <li>Petites données en local (<code>localStorage</code>) : ta session, tes préférences, ton brouillon de profil</li>
+    </ul>
+    <p style="font-size:13px;color:#6b6b6b">Nous n'utilisons <strong>aucun cookie publicitaire</strong>, <strong>aucun traceur tiers</strong> (Google Ads, Facebook Pixel, etc.).</p>
+  </div>
+
+  <h2>3. Où sont stockées tes données ?</h2>
+  <p>Toutes les données de l'application sont hébergées par <strong>Supabase</strong>, dans la région <strong>West EU (Irlande)</strong>, ce qui garantit un niveau de protection conforme au RGPD européen.</p>
+  <ul>
+    <li>Base de données : Supabase Postgres (Irlande)</li>
+    <li>Fichiers (photos, MP3, vocaux) : Supabase Storage (Irlande)</li>
+    <li>Site web : GitHub Pages (États-Unis, avec cache CDN mondial)</li>
+  </ul>
+
+  <h2>4. Qui peut accéder à tes données ?</h2>
+  <div class="card">
+    <h3>Accès par les autres utilisateurs</h3>
+    <p>Les éléments suivants sont <strong>publics</strong> dans l'app :</p>
+    <ul>
+      <li>Ton nom d'artiste et ta photo de profil</li>
+      <li>Les messages que tu envoies à un contact spécifique (visibles par toi et ce contact uniquement)</li>
+      <li>Tes publications dans le fil Actus</li>
+      <li>Tes enregistrements Studio</li>
+      <li>Les avis que tu publies</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>Accès par l'administrateur</h3>
+    <p>L'administrateur de la plateforme (l'éditeur d'ARTIVO) a un accès technique complet à la base de données pour :</p>
+    <ul>
+      <li>Modérer les avis, posts et utilisateurs</li>
+      <li>Traiter les signalements</li>
+      <li>Répondre à tes demandes d'assistance</li>
+      <li>Corriger les bugs</li>
+    </ul>
+    <p style="font-size:13px;color:#6b6b6b">Les messages privés du chat sont techniquement lisibles par l'admin (base non chiffrée de bout en bout), mais l'admin s'engage à ne jamais les consulter sans raison légitime (signalement, plainte, obligation légale).</p>
+  </div>
+
+  <h2>5. Combien de temps gardons-nous tes données ?</h2>
+  <ul>
+    <li><strong>Compte actif</strong> : conservation illimitée tant que tu utilises le service</li>
+    <li><strong>Compte supprimé</strong> : suppression immédiate de toutes tes données (profil, messages, posts, fichiers)</li>
+    <li><strong>Signalements</strong> : conservés 1 an pour statistiques et obligations légales</li>
+    <li><strong>Logs techniques</strong> : 7 jours</li>
+  </ul>
+
+  <h2>6. Tes droits (RGPD)</h2>
+  <p>Tu peux à tout moment exercer les droits suivants :</p>
+  <ul>
+    <li><strong>Droit d'accès</strong> : voir toutes les données que nous avons sur toi</li>
+    <li><strong>Droit de rectification</strong> : corriger ton profil (déjà disponible dans l'app)</li>
+    <li><strong>Droit à l'effacement</strong> : supprimer ton compte et toutes tes données</li>
+    <li><strong>Droit à la portabilité</strong> : recevoir une copie de tes données</li>
+    <li><strong>Droit d'opposition</strong> : t'opposer à un traitement</li>
+  </ul>
+  <p>Pour exercer ces droits, contacte-nous :</p>
+  <ul>
+    <li>WhatsApp : <strong>+241 74 62 01 84</strong></li>
+    <li>Email : <strong>contact@artivo.ga</strong></li>
+  </ul>
+  <p>Nous répondrons sous 30 jours maximum.</p>
+
+  <h2>7. Sécurité</h2>
+  <p>Nous mettons en œuvre les mesures suivantes pour protéger tes données :</p>
+  <ul>
+    <li>HTTPS obligatoire (chiffrement en transit)</li>
+    <li>Mots de passe hachés avec bcrypt côté Supabase Auth</li>
+    <li>Règles RLS (Row Level Security) sur toutes les tables : chaque utilisateur ne peut lire que ce qui le concerne</li>
+    <li>Storage : seuls les utilisateurs connectés peuvent uploader dans les buckets privés</li>
+    <li>Signalements : seuls les administrateurs voient les signalements</li>
+  </ul>
+
+  <h2>8. Ce que nous ne faisons PAS</h2>
+  <ul>
+    <li>Nous ne vendons aucune donnée</li>
+    <li>Nous ne partageons rien avec des publicitaires</li>
+    <li>Nous n'utilisons aucun cookie publicitaire</li>
+    <li>Nous ne traçons pas ton comportement hors de la plateforme</li>
+    <li>Nous n'exploitons pas le contenu que tu publies (tes œuvres restent les tiennes)</li>
+  </ul>
+
+  <h2>9. Modifications de cette politique</h2>
+  <p>Nous pouvons mettre à jour cette politique pour refléter des évolutions du service ou de la loi. En cas de changement important, nous afficherons une notification dans l'app lors de ta prochaine connexion. La date de dernière mise à jour figure en haut de cette page.</p>
+
+  <h2>10. Réclamation</h2>
+  <p>Si tu estimes que tes droits ne sont pas respectés, tu peux déposer une réclamation auprès de l'autorité de protection des données de ton pays (au Gabon : <strong>CNPDCP</strong>).</p>
+
+  <div class="foot">
+    <a href="./">Accueil</a>
+    <a href="about.html">À propos</a>
+    <a href="terms.html">Conditions</a>
+    <p style="margin-top:10px">© 2024 ARTIVO — Koulamoutou, Gabon 🇬🇦</p>
+  </div>
+</div>
+</body>
+</html>
