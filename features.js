@@ -291,4 +291,247 @@ window.toggleReaction = async function(msgId, emoji){
 };
 window.confirmDeleteMessage = async function(){
   if(!_menuMsgId) return;
-  const id
+  const id = _menuMsgId;
+  closeMessageMenu();
+  const msg = _currentMessages.find(m => m.id === id);
+  if(!msg) return;
+  if(msg.sender_email !== currentUser.email && currentUser.role !== 'admin'){
+    openModal('Refusé','Tu ne peux supprimer que tes propres messages.');
+    return;
+  }
+  if(!confirm('Supprimer ce message pour tout le monde ?')) return;
+  const name = getName(msg.sender_email);
+  try {
+    await sb.from('messages').insert({
+      sender_email: msg.sender_email,
+      receiver_email: currentChatWith,
+      body: `🗑 ${name} a supprimé un message`,
+      is_system: true
+    });
+    await sb.from('messages').delete().eq('id', id);
+    await window.renderChat();
+  } catch(e){
+    openModal('Erreur', e.message);
+  }
+};
+
+// ============ LONG PRESS ============
+(function setupLongPress(){
+  let timer = null;
+  const start = e => {
+    const el = e.target.closest('.msg[data-id]');
+    if(!el) return;
+    if(e.target.closest('button') || e.target.closest('audio')) return;
+    timer = setTimeout(() => {
+      if(el.dataset.id) window.showMessageMenu(el.dataset.id, el.dataset.sender || '');
+      timer = null;
+    }, 500);
+  };
+  const cancel = () => { if(timer){ clearTimeout(timer); timer = null; } };
+  document.addEventListener('touchstart', start, {passive: true});
+  document.addEventListener('touchend', cancel);
+  document.addEventListener('touchmove', cancel);
+  document.addEventListener('mousedown', start);
+  document.addEventListener('mouseup', cancel);
+  document.addEventListener('contextmenu', e => {
+    if(e.target.closest('.msg[data-id]')){ e.preventDefault(); e.stopImmediatePropagation(); }
+  }, true);
+})();
+
+// ============ REALTIME RÉACTIONS + APPELS ============
+(function setupExtraRealtime(){
+  sb.channel('artivo-features-rt')
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'message_reactions' }, async () => {
+      if(currentTab === 'chat') await window.renderChat();
+    })
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'calls' }, payload => {
+      const call = payload.new;
+      if(call.callee_email === currentUser.email && call.status === 'ringing') _handleIncomingCall(call);
+    })
+    .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'calls' }, payload => {
+      const call = payload.new;
+      if(!_activeCall || call.id !== _activeCall.id) return;
+      if(call.status === 'accepted') _handleCallAccepted(call);
+      if(call.status === 'declined'){
+        $('#call-modal-title').textContent = 'Appel refusé';
+        $('#call-modal-subtitle').textContent = '';
+        $('#call-accept-btn').classList.add('hidden');
+        $('#call-decline-btn').classList.add('hidden');
+        $('#call-end-btn').classList.add('hidden');
+        setTimeout(() => { if(_activeCall && _activeCall.id === call.id) _cleanupCall(); }, 2000);
+      }
+      if(call.status === 'ended') _cleanupCall();
+    })
+    .subscribe();
+})();
+
+// ============ APPELS ============
+window.startCall = async function(video){
+  if(!currentChatWith){ openModal('Erreur','Choisis un contact.'); return; }
+  if(_activeCall) return;
+  const { data, error } = await sb.from('calls').insert({
+    caller_email: currentUser.email,
+    callee_email: currentChatWith,
+    video: !!video,
+    status: 'ringing'
+  }).select().single();
+  if(error){ openModal('Erreur', error.message); return; }
+  _activeCall = data;
+  _callRole = 'caller';
+  _showCallModal(`Appel ${video?'vidéo':'audio'} en cours…`, getName(currentChatWith), false);
+  _ringTimeout = setTimeout(() => { if(_activeCall && _activeCall.status === 'ringing') endCall(); }, 45000);
+};
+function _showCallModal(title, subtitle, showAccept){
+  $('#call-modal').classList.add('show');
+  $('#call-modal-title').textContent = title;
+  $('#call-modal-subtitle').textContent = subtitle || '';
+  $('#call-accept-btn').classList.toggle('hidden', !showAccept);
+  $('#call-decline-btn').classList.toggle('hidden', !showAccept);
+  $('#call-end-btn').classList.toggle('hidden', showAccept);
+  $('#call-mute-btn').classList.add('hidden');
+}
+function _handleIncomingCall(call){
+  if(_activeCall) return;
+  _activeCall = call;
+  _callRole = 'callee';
+  _showCallModal(`📞 ${getName(call.caller_email)} vous appelle`, `Appel ${call.video?'vidéo':'audio'}`, true);
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.frequency.value = 800;
+    gain.gain.setValueAtTime(0.15, ctx.currentTime);
+    osc.start();
+    window._ringStop = () => { try { osc.stop(); ctx.close(); } catch(e){} };
+  } catch(e){}
+}
+window.acceptCall = async function(){
+  if(!_activeCall) return;
+  if(window._ringStop) window._ringStop();
+  $('#call-modal-title').textContent = 'Connexion…';
+  $('#call-accept-btn').classList.add('hidden');
+  $('#call-decline-btn').classList.add('hidden');
+  $('#call-end-btn').classList.remove('hidden');
+  try {
+    await sb.from('calls').update({ status: 'accepted' }).eq('id', _activeCall.id);
+    await _setupWebRTC(_activeCall.id);
+  } catch(e){
+    openModal('Erreur', e.message);
+    await declineCall();
+  }
+};
+window.declineCall = async function(){
+  if(!_activeCall) return;
+  if(window._ringStop) window._ringStop();
+  await sb.from('calls').update({ status: 'declined' }).eq('id', _activeCall.id);
+  _cleanupCall();
+};
+async function _handleCallAccepted(call){
+  $('#call-modal-title').textContent = 'Connexion…';
+  try {
+    await _setupWebRTC(call.id);
+  } catch(e){
+    openModal('Erreur', e.message);
+    await endCall();
+  }
+}
+window.endCall = async function(){
+  if(!_activeCall) return;
+  if(window._ringStop) window._ringStop();
+  const id = _activeCall.id;
+  _cleanupCall();
+  try { await sb.from('calls').update({ status: 'ended' }).eq('id', id); } catch(e){}
+};
+function _cleanupCall(){
+  if(_localStream){ _localStream.getTracks().forEach(t => t.stop()); _localStream = null; }
+  if(_peerConnection){ try { _peerConnection.close(); } catch(e){} _peerConnection = null; }
+  if(_callChannel){ try { sb.removeChannel(_callChannel); } catch(e){} _callChannel = null; }
+  if(_ringTimeout){ clearTimeout(_ringTimeout); _ringTimeout = null; }
+  _activeCall = null;
+  _callRole = null;
+  $('#call-modal').classList.remove('show');
+  const rv = $('#call-remote-video'); if(rv) rv.srcObject = null;
+  const lv = $('#call-local-video'); if(lv) lv.srcObject = null;
+}
+async function _setupWebRTC(callId){
+  const cfg = {
+    iceServers: [
+      { urls: 'stun:stun.l.google.com:19302' },
+      { urls: 'stun:stun1.l.google.com:19302' },
+      { urls: 'turn:openrelay.metered.ca:80', username: 'openrelayproject', credential: 'openrelayproject' },
+      { urls: 'turn:openrelay.metered.ca:443', username: 'openrelayproject', credential: 'openrelayproject' }
+    ]
+  };
+  _peerConnection = new RTCPeerConnection(cfg);
+
+  try {
+    _localStream = await navigator.mediaDevices.getUserMedia({
+      audio: true,
+      video: _activeCall.video ? { width: 640, height: 480, facingMode: 'user' } : false
+    });
+  } catch(e){
+    openModal('Erreur', 'Impossible d\'accéder au micro/caméra : ' + esc(e.message));
+    throw e;
+  }
+
+  const lv = $('#call-local-video');
+  if(lv){ lv.srcObject = _localStream; lv.muted = true; lv.style.display = _activeCall.video ? 'block' : 'none'; }
+  const rv = $('#call-remote-video');
+  if(rv) rv.style.display = _activeCall.video ? 'block' : 'none';
+
+  _localStream.getTracks().forEach(t => _peerConnection.addTrack(t, _localStream));
+
+  _peerConnection.ontrack = e => {
+    _remoteStream = e.streams[0];
+    if(rv) rv.srcObject = _remoteStream;
+  };
+  _peerConnection.onicecandidate = e => {
+    if(e.candidate && _callChannel){
+      _callChannel.send({ type:'broadcast', event:'ice', payload:{ candidate: e.candidate.toJSON() } });
+    }
+  };
+  _peerConnection.onconnectionstatechange = () => {
+    if(_peerConnection && (_peerConnection.connectionState === 'failed' || _peerConnection.connectionState === 'disconnected')){
+      $('#call-modal-title').textContent = 'Connexion perdue';
+      setTimeout(() => _cleanupCall(), 2000);
+    }
+  };
+
+  _callChannel = sb.channel(`call-${callId}`)
+    .on('broadcast', { event:'offer' }, async ({payload}) => {
+      try {
+        await _peerConnection.setRemoteDescription(new RTCSessionDescription(payload));
+        const answer = await _peerConnection.createAnswer();
+        await _peerConnection.setLocalDescription(answer);
+        _callChannel.send({ type:'broadcast', event:'answer', payload: answer });
+        $('#call-modal-title').textContent = 'En communication';
+      } catch(e){ console.error(e); }
+    })
+    .on('broadcast', { event:'answer' }, async ({payload}) => {
+      try {
+        await _peerConnection.setRemoteDescription(new RTCSessionDescription(payload));
+        $('#call-modal-title').textContent = 'En communication';
+      } catch(e){ console.error(e); }
+    })
+    .on('broadcast', { event:'ice' }, async ({payload}) => {
+      try { await _peerConnection.addIceCandidate(new RTCIceCandidate(payload.candidate)); } catch(e){}
+    })
+    .subscribe(async status => {
+      if(status === 'SUBSCRIBED' && _callRole === 'caller'){
+        try {
+          const offer = await _peerConnection.createOffer();
+          await _peerConnection.setLocalDescription(offer);
+          _callChannel.send({ type:'broadcast', event:'offer', payload: offer });
+        } catch(e){ console.error(e); }
+      }
+    });
+
+  $('#call-mute-btn').classList.remove('hidden');
+}
+window.toggleCallMute = function(){
+  if(!_localStream) return;
+  _localStream.getAudioTracks().forEach(t => { t.enabled = !t.enabled; });
+  const btn = $('#call-mute-btn');
+  if(btn) btn.textContent = _localStream.getAudioTracks()[0].enabled ? '🎤' : '🔇';
+};
