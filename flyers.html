@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flyers ARTIVO v2</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:'Inter',-apple-system,sans-serif;
+    background:#111;color:#fff;
+    padding:16px 12px 60px;
+    max-width:520px;margin:0 auto;
+  }
+  h1{font-family:'Playfair Display',serif;font-size:24px;color:#e6cf9a;text-align:center;margin-bottom:6px}
+  .intro{font-size:13px;color:rgba(255,255,255,.7);text-align:center;margin-bottom:16px;line-height:1.45}
+  .status{
+    background:rgba(201,169,97,.15);border:1px solid rgba(201,169,97,.4);
+    color:#e6cf9a;font-size:12px;padding:10px 12px;border-radius:10px;
+    text-align:center;margin-bottom:20px;
+  }
+  .card{
+    background:#1a1a1a;border:1px solid rgba(201,169,97,.3);
+    border-radius:16px;padding:14px;margin-bottom:22px;
+  }
+  .card-title{
+    font-size:14px;font-weight:700;color:#e6cf9a;margin-bottom:10px;
+    display:flex;justify-content:space-between;align-items:center;
+  }
+  .card-title span{font-size:11px;color:rgba(255,255,255,.5);font-weight:400}
+  canvas{
+    width:100%;height:auto;display:block;border-radius:10px;
+    background:#0a0a0a;margin-bottom:12px;box-shadow:0 8px 24px rgba(0,0,0,.4);
+  }
+  .btn-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  button{
+    font-family:inherit;font-size:13px;font-weight:700;
+    padding:12px 10px;border-radius:10px;border:none;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;gap:6px;
+  }
+  .btn-dl{background:linear-gradient(135deg,#d4af37,#c9a961);color:#0a0a0a}
+  .btn-share{background:#25D366;color:#fff}
+  .tip{font-size:11px;color:rgba(255,255,255,.55);margin-top:8px;line-height:1.4;text-align:center}
+</style>
+</head>
+<body>
+
+<h1>Flyers ARTIVO</h1>
+<p class="intro">Appuie sur <b>Télécharger</b> pour enregistrer l’image PNG, ou sur <b>WhatsApp / Partager</b>.</p>
+
+<div class="status" id="status">Chargement des flyers…</div>
+<div id="container"></div>
+
+<script>
+const SITE_URL = "https://lavoix90.github.io/Artivo2.0/";
+const WHATSAPP = "+241 74 62 01 84";
+let qrImage = null;
+
+function roundRect(ctx, x, y, w, h, r){
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+
+function wrapText(ctx, text, x, y, maxWidth, lineHeight){
+  const words = text.split(' ');
+  let line = '';
+  let curY = y;
+  for(let n = 0; n < words.length; n++){
+    const testLine = line + words[n] + ' ';
+    if(ctx.measureText(testLine).width > maxWidth && n > 0){
+      ctx.fillText(line.trim(), x, curY);
+      line = words[n] + ' ';
+      curY += lineHeight;
+    } else {
+      line = testLine;
+    }
+  }
+  ctx.fillText(line.trim(), x, curY);
+  return curY + lineHeight;
+}
+
+function drawBackground(ctx, w, h, light){
+  if(light){
+    ctx.fillStyle = '#FAF8F3';
+    ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = 'rgba(201,169,97,.55)';
+    ctx.lineWidth = Math.max(6, w * 0.008);
+    ctx.strokeRect(24, 24, w - 48, h - 48);
+  } else {
+    ctx.fillStyle = '#0A0A0A';
+    ctx.fillRect(0, 0, w, h);
+    const g = ctx.createRadialGradient(w * 0.85, h * 0.15, 10, w * 0.85, h * 0.15, w * 0.75);
+    g.addColorStop(0, 'rgba(201,169,97,.32)');
+    g.addColorStop(1, 'rgba(10,10,10,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = 'rgba(201,169,97,.5)';
+    ctx.lineWidth = Math.max(5, w * 0.006);
+    ctx.strokeRect(26, 26, w - 52, h - 52);
+  }
+}
+
+function drawBrand(ctx, x, y, size, darkText){
+  const markSize = size;
+  const grad = ctx.createLinearGradient(x, y, x + markSize, y + markSize);
+  grad.addColorStop(0, '#E6CF9A');
+  grad.addColorStop(1, '#8A6D2F');
+  ctx.fillStyle = grad;
+  roundRect(ctx, x, y, markSize, markSize, markSize * 0.22);
+  ctx.fill();
+  ctx.fillStyle = darkText ? '#FFFFFF' : '#0A0A0A';
+  ctx.font = `900 ${Math.round(markSize * 0.55)}px "Playfair Display", Georgia, serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('A', x + markSize / 2, y + markSize / 2 + 2);
+
+  ctx.fillStyle = darkText ? '#FFFFFF' : '#0A0A0A';
+  ctx.font = `900 ${Math.round(size * 0.68)}px "Playfair Display", Georgia, serif`;
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('ARTIVO', x + markSize + 14, y + markSize / 2 + 2);
+}
+
+function drawQR(ctx, x, y, size){
+  ctx.fillStyle = '#FFFFFF';
+  roundRect(ctx, x, y, size, size, size * 0.1);
+  ctx.fill();
+  if(qrImage){
+    const pad = size * 0.08;
+    ctx.drawImage(qrImage, x + pad, y + pad, size - pad * 2, size - pad * 2);
+  } else {
+    ctx.fillStyle = '#0A0A0A';
+    ctx.font = 'bold 18px Inter, Arial, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('QR', x + size/2, y + size/2);
+  }
+}
+
+function drawFeaturesList(ctx, x, y, fontSize, darkBg){
+  const items = [
+    ['🎙️', 'Studio : auto-tune, effets & paroles'],
+    ['🎵', 'Instrumentaux gratuits à utiliser'],
+    ['💬', 'Chat et appels entre artistes'],
+    ['📰', 'Actus & projets collaboratifs']
+  ];
+  let curY = y;
+  items.forEach(([ic, txt]) => {
+    ctx.font = `${fontSize}px "Inter", Arial, sans-serif`;
+    ctx.fillStyle = darkBg ? '#FFFFFF' : '#222222';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(ic, x, curY);
+    ctx.fillStyle = darkBg ? 'rgba(255,255,255,.88)' : '#333333';
+    ctx.fillText(txt, x + fontSize * 1.45, curY);
+    curY += fontSize * 1.75;
+  });
+}
+
+function drawFooter(ctx, w, h, darkBg){
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = `700 ${Math.round(w * 0.021)}px "Inter", Arial, sans-serif`;
+  ctx.fillStyle = '#25D366';
+  ctx.fillText(`💬 WhatsApp : ${WHATSAPP}`, w / 2, h - w * 0.085);
+  ctx.font = `600 ${Math.round(w * 0.017)}px "Inter", Arial, sans-serif`;
+  ctx.fillStyle = darkBg ? 'rgba(230,207,154,.9)' : '#8A6D2F';
+  ctx.fillText('📍 Koulamoutou • Gabon 🇬🇦 — © 2027 ARTIVO', w / 2, h - w * 0.045);
+}
+
+function drawFlyerSquare(canvas){
+  const w = 1080, h = 1080;
+  canvas.width = w; canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  drawBackground(ctx, w, h, false);
+  drawBrand(ctx, 64, 62, 54, true);
+
+  ctx.fillStyle = 'rgba(201,169,97,.22)';
+  roundRect(ctx, 740, 68, 276, 42, 20); ctx.fill();
+  ctx.fillStyle = '#E6CF9A';
+  ctx.font = '700 16px "Inter", Arial, sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('100% GRATUIT • GABON 🇬🇦', 878, 90);
+
+  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = '900 68px "Playfair Display", Georgia, serif';
+  ctx.fillText('La scène gabonaise', 64, 220);
+  ctx.fillStyle = '#E6CF9A';
+  ctx.font = 'italic 900 68px "Playfair Display", Georgia, serif';
+  ctx.fillText('dans ta poche.', 64, 292);
+
+  ctx.fillStyle = 'rgba(255,255,255,.78)';
+  ctx.font = '400 22px "Inter", Arial, sans-serif';
+  wrapText(ctx, "Enregistre ta voix sur des instrumentaux, collabore avec d'autres artistes et partage tes projets.", 64, 340, 620, 30);
+
+  drawFeaturesList(ctx, 64, 460, 21, true);
+
+  drawQR(ctx, 740, 430, 240);
+  ctx.fillStyle = '#E6CF9A';
+  ctx.font = '700 14px "Inter", Arial, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('SCANNE POUR OUVRIR', 860, 696);
+
+  ctx.fillStyle = 'rgba(201,169,97,.15)';
+  roundRect(ctx, 670, 718, 340, 42, 10); ctx.fill();
+  ctx.strokeStyle = 'rgba(201,169,97,.5)'; ctx.lineWidth = 1.5;
+  roundRect(ctx, 670, 718, 340, 42, 10); ctx.stroke();
+  ctx.fillStyle = '#E6CF9A';
+  ctx.font = '700 15px "Inter", Arial, sans-serif';
+  ctx.fillText('lavoix90.github.io/Artivo2.0', 840, 744);
+
+  drawFooter(ctx, w, h, true);
+}
+
+function drawFlyerStory(canvas){
+  const w = 1080, h = 1920;
+  canvas.width = w; canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  drawBackground(ctx, w, h, false);
+  drawBrand(ctx, 76, 90, 68, true);
+
+  ctx.fillStyle = 'rgba(201,169,97,.22)';
+  roundRect(ctx, 76, 200, 380, 48, 24); ctx.fill();
+  ctx.fillStyle = '#E6CF9A';
+  ctx.font = '700 20px "Inter", Arial, sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('100% GRATUIT • GABON 🇬🇦', 266, 224);
+
+  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = '900 96px "Playfair Display", Georgia, serif';
+  ctx.fillText('La scène', 76, 390);
+  ctx.fillStyle = '#E6CF9A';
+  ctx.font = 'italic 900 96px "Playfair Display", Georgia, serif';
+  ctx.fillText('gabonaise', 76, 492);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = '900 96px "Playfair Display", Georgia, serif';
+  ctx.fillText('dans ta poche.', 76, 594);
+
+  ctx.fillStyle = 'rgba(255,255,255,.82)';
+  ctx.font = '400 30px "Inter", Arial, sans-serif';
+  wrapText(ctx, "Enregistre ta voix sur des instrumentaux, collabore avec d'autres artistes et partage tes projets.", 76, 665, 900, 42);
+
+  ctx.fillStyle = 'rgba(255,255,255,.05)';
+  roundRect(ctx, 76, 790, 928, 360, 24); ctx.fill();
+  ctx.strokeStyle = 'rgba(201,169,97,.35)'; ctx.lineWidth = 2;
+  roundRect(ctx, 76, 790, 928, 360, 24); ctx.stroke();
+  drawFeaturesList(ctx, 118, 855, 28, true);
+
+  drawQR(ctx, 390, 1205, 300);
+  ctx.fillStyle = '#E6CF9A';
+  ctx.font = '700 18px "Inter", Arial, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('SCANNE POUR OUVRIR', 540, 1540);
+
+  ctx.fillStyle = 'rgba(201,169,97,.15)';
+  roundRect(ctx, 210, 1568, 660, 56, 14); ctx.fill();
+  ctx.strokeStyle = 'rgba(201,169,97,.5)'; ctx.lineWidth = 2;
+  roundRect(ctx, 210, 1568, 660, 56, 14); ctx.stroke();
+  ctx.fillStyle = '#E6CF9A';
+  ctx.font = '700 24px "Inter", Arial, sans-serif';
+  ctx.fillText('lavoix90.github.io/Artivo2.0', 540, 1604);
+
+  ctx.fillStyle = 'rgba(255,255,255,.65)';
+  ctx.font = '500 20px "Inter", Arial, sans-serif';
+  ctx.fillText('Sur iPhone : Partager → Sur l’écran d’accueil', 540, 1665);
+
+  drawFooter(ctx, w, h, true);
+}
+
+function drawFlyerLight(canvas){
+  const w = 1080, h = 1350;
+  canvas.width = w; canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  drawBackground(ctx, w, h, true);
+  drawBrand(ctx, 68, 68, 54, false);
+
+  ctx.fillStyle = '#0A0A0A';
+  roundRect(ctx, 68, 155, 310, 42, 21); ctx.fill();
+  ctx.fillStyle = '#E6CF9A';
+  ctx.font = '700 16px "Inter", Arial, sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('100% GRATUIT • GABON 🇬🇦', 223, 178);
+
+  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = '#0A0A0A';
+  ctx.font = '900 72px "Playfair Display", Georgia, serif';
+  ctx.fillText('La plateforme des', 68, 290);
+  ctx.fillStyle = '#8A6D2F';
+  ctx.font = 'italic 900 72px "Playfair Display", Georgia, serif';
+  ctx.fillText('artistes gabonais', 68, 372);
+
+  ctx.fillStyle = '#555555';
+  ctx.font = '400 24px "Inter", Arial, sans-serif';
+  wrapText(ctx, "Enregistre ta voix sur des instrumentaux, échange avec d'autres artistes et partage tes projets depuis ton téléphone.", 68, 425, 620, 34);
+
+  drawFeaturesList(ctx, 68, 565, 22, false);
+
+  drawQR(ctx, 720, 520, 270);
+  ctx.fillStyle = '#0A0A0A';
+  ctx.font = '700 15px "Inter", Arial, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('SCANNE POUR OUVRIR', 855, 812);
+
+  ctx.fillStyle = '#0A0A0A';
+  roundRect(ctx, 68, 900, 944, 76, 16); ctx.fill();
+  ctx.fillStyle = '#E6CF9A';
+  ctx.font = '700 28px "Inter", Arial, sans-serif';
+  ctx.fillText('https://lavoix90.github.io/Artivo2.0/', 540, 947);
+
+  ctx.fillStyle = '#444444';
+  ctx.font = '500 20px "Inter", Arial, sans-serif';
+  ctx.fillText('iPhone : Safari → Partager → Sur l’écran d’accueil   |   Android : Chrome → ⋮ → Installer l’app', 540, 1025);
+
+  drawFooter(ctx, w, h, false);
+}
+
+function drawFlyerStudio(canvas){
+  const w = 1080, h = 1080;
+  canvas.width = w; canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  drawBackground(ctx, w, h, false);
+  drawBrand(ctx, 64, 62, 54, true);
+
+  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = '#E6CF9A';
+  ctx.font = '700 24px "Inter", Arial, sans-serif';
+  ctx.fillText('🎙️ STUDIO D’ENREGISTREMENT INTÉGRÉ', 64, 185);
+
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = '900 74px "Playfair Display", Georgia, serif';
+  ctx.fillText('Enregistre ta voix', 64, 280);
+  ctx.fillStyle = '#E6CF9A';
+  ctx.font = 'italic 900 74px "Playfair Display", Georgia, serif';
+  ctx.fillText('sur des beats.', 64, 362);
+
+  ctx.fillStyle = 'rgba(255,255,255,.8)';
+  ctx.font = '400 24px "Inter", Arial, sans-serif';
+  wrapText(ctx, "Auto-tune, hauteur, reverb, compresseur, paroles… tout est intégré dans ton téléphone. Gratuitement.", 64, 415, 620, 34);
+
+  const blocks = [
+    ['🎯', 'Auto-tune & Pitch', 'Corrige et ajuste ta voix'],
+    ['🏛', 'Reverb, Delay, EQ', 'Des effets studio pro'],
+    ['✍️', 'Paroles & Multi-pistes', 'Écris et superpose tes voix']
+  ];
+  let by = 530;
+  blocks.forEach(([ic, t, s]) => {
+    ctx.fillStyle = 'rgba(255,255,255,.06)';
+    roundRect(ctx, 64, by, 560, 82, 14); ctx.fill();
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = '700 24px "Inter", Arial, sans-serif';
+    ctx.fillText(`${ic}  ${t}`, 86, by + 36);
+    ctx.fillStyle = 'rgba(255,255,255,.65)';
+    ctx.font = '400 18px "Inter", Arial, sans-serif';
+    ctx.fillText(s, 130, by + 64);
+    by += 98;
+  });
+
+  drawQR(ctx, 740, 470, 240);
+  ctx.fillStyle = '#E6CF9A';
+  ctx.font = '700 14px "Inter", Arial, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('SCANNE POUR ESSAYER', 860, 736);
+
+  ctx.fillStyle = 'rgba(201,169,97,.15)';
+  roundRect(ctx, 670, 758, 340, 42, 10); ctx.fill();
+  ctx.strokeStyle = 'rgba(201,169,97,.5)'; ctx.lineWidth = 1.5;
+  roundRect(ctx, 670, 758, 340, 42, 10); ctx.stroke();
+  ctx.fillStyle = '#E6CF9A';
+  ctx.font = '700 15px "Inter", Arial, sans-serif';
+  ctx.fillText('lavoix90.github.io/Artivo2.0', 840, 784);
+
+  drawFooter(ctx, w, h, true);
+}
+
+const flyers = [
+  { id:'square', title:'Carré — WhatsApp / Facebook', sub:'1080 × 1080 PNG', draw:drawFlyerSquare, filename:'artivo-flyer-carre.png' },
+  { id:'story',  title:'Statut WhatsApp / TikTok / Story', sub:'1080 × 1920 PNG', draw:drawFlyerStory, filename:'artivo-flyer-story.png' },
+  { id:'light',  title:'Affiche claire (Impression / Partage)', sub:'1080 × 1350 PNG', draw:drawFlyerLight, filename:'artivo-flyer-clair.png' },
+  { id:'studio', title:'Focus Studio d’enregistrement', sub:'1080 × 1080 PNG', draw:drawFlyerStudio, filename:'artivo-flyer-studio.png' }
+];
+
+function canvasToBlob(canvas){
+  return new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+}
+
+function buildUI(){
+  const container = document.getElementById('container');
+  container.innerHTML = '';
+  flyers.forEach((f, idx) => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `
+      <div class="card-title">${f.title} <span>${f.sub}</span></div>
+      <canvas id="canvas-${f.id}"></canvas>
+      <div class="btn-row">
+        <button class="btn-dl" onclick="downloadFlyer(${idx})">📥 Télécharger</button>
+        <button class="btn-share" onclick="shareFlyer(${idx})">📲 WhatsApp / Partager</button>
+      </div>
+      <div class="tip">Si le téléchargement ne s’ouvre pas, utilise « WhatsApp / Partager » puis « Enregistrer l’image ».</div>
+    `;
+    container.appendChild(card);
+    const cv = document.getElementById('canvas-' + f.id);
+    f.draw(cv);
+  });
+}
+
+function redrawAll(){
+  flyers.forEach(f => {
+    const cv = document.getElementById('canvas-' + f.id);
+    if(cv) f.draw(cv);
+  });
+}
+
+window.downloadFlyer = async function(idx){
+  const f = flyers[idx];
+  const cv = document.getElementById('canvas-' + f.id);
+  const blob = await canvasToBlob(cv);
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = f.filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+};
+
+window.shareFlyer = async function(idx){
+  const f = flyers[idx];
+  const cv = document.getElementById('canvas-' + f.id);
+  const blob = await canvasToBlob(cv);
+  const file = new File([blob], f.filename, { type: 'image/png' });
+
+  if(navigator.canShare && navigator.canShare({ files: [file] })){
+    try {
+      await navigator.share({
+        files: [file],
+        title: 'ARTIVO — La plateforme des artistes gabonais',
+        text: `Découvre ARTIVO, 100% gratuit : ${SITE_URL}`
+      });
+      return;
+    } catch(e) {
+      if(e.name === 'AbortError') return;
+    }
+  }
+  window.downloadFlyer(idx);
+};
+
+async function init(){
+  const status = document.getElementById('status');
+  try {
+    if(document.fonts && document.fonts.ready){
+      try { await document.fonts.ready; } catch(e){}
+    }
+
+    // On construit l'interface immédiatement, même sans QR
+    buildUI();
+    status.textContent = 'Génération du QR code…';
+
+    const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=500x500&data=${encodeURIComponent(SITE_URL)}`;
+    qrImage = new Image();
+    qrImage.crossOrigin = 'anonymous';
+
+    qrImage.onload = () => {
+      redrawAll();
+      status.textContent = '✅ Flyers prêts ! Appuie sur Télécharger ou Partager.';
+      status.style.color = '#9be59b';
+      status.style.borderColor = 'rgba(155,229,155,.5)';
+    };
+
+    qrImage.onerror = () => {
+      status.textContent = '✅ Flyers prêts (sans QR). Appuie sur Télécharger.';
+      status.style.color = '#9be59b';
+      status.style.borderColor = 'rgba(155,229,155,.5)';
+    };
+
+    qrImage.src = qrApiUrl;
+
+  } catch(e) {
+    status.textContent = 'Erreur : ' + e.message;
+  }
+}
+
+init();
+</script>
+</body>
+</html>
