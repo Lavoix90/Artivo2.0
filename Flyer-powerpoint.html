@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flyer ARTIVO — PowerPoint</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:#111; display:flex; justify-content:center; align-items:center; min-height:100vh; padding:20px; }
+  .slide {
+    width:1280px; height:720px; background:#faf8f3; color:#1a1a1a;
+    font-family:'Inter',sans-serif; position:relative; overflow:hidden;
+    display:grid; grid-template-columns: 1.15fr .85fr;
+    box-shadow:0 30px 80px rgba(0,0,0,.5);
+  }
+
+  /* Colonne gauche */
+  .left {
+    padding:58px 54px; display:flex; flex-direction:column; position:relative;
+  }
+  .brand {
+    display:flex; align-items:center; gap:14px; font-family:'Playfair Display',serif;
+    font-weight:900; font-size:30px; letter-spacing:4px; margin-bottom:36px;
+  }
+  .brand-mark {
+    width:44px; height:44px; border-radius:11px;
+    background:linear-gradient(135deg,#d4af37,#8a6d2f);
+    color:#fff; display:grid; place-items:center; font-size:22px;
+  }
+  h1 {
+    font-family:'Playfair Display',serif; font-weight:900;
+    font-size:58px; line-height:1.05; letter-spacing:-1px; margin-bottom:16px; color:#0a0a0a;
+  }
+  h1 span { color:#8a6d2f; font-style:italic; }
+  .lead {
+    font-size:20px; line-height:1.45; color:#555; margin-bottom:28px; max-width:540px;
+  }
+
+  .pill {
+    display:inline-block; align-self:flex-start;
+    background:#0a0a0a; color:#e6cf9a; font-weight:700; font-size:14px;
+    padding:8px 18px; border-radius:30px; letter-spacing:1.5px; text-transform:uppercase;
+    margin-bottom:24px;
+  }
+
+  .bullets { display:grid; gap:14px; margin-bottom:auto; }
+  .bullet {
+    display:flex; align-items:center; gap:14px; font-size:19px; font-weight:500; color:#222;
+  }
+  .bullet .ico {
+    width:38px; height:38px; border-radius:10px; background:#fff; border:1px solid rgba(201,169,97,.45);
+    display:grid; place-items:center; font-size:18px; flex-shrink:0;
+  }
+  .bullet b { color:#8a6d2f; }
+
+  .steps {
+    margin-top:26px; background:#fff; border:1px solid rgba(201,169,97,.3);
+    border-radius:14px; padding:16px 20px; font-size:15px; color:#444; line-height:1.5;
+  }
+  .steps strong { color:#0a0a0a; }
+
+  /* Colonne droite */
+  .right {
+    background:#0a0a0a; color:#fff; padding:54px 44px;
+    display:flex; flex-direction:column; justify-content:space-between; align-items:center;
+    position:relative; overflow:hidden;
+  }
+  .right::before {
+    content:""; position:absolute; inset:0;
+    background:radial-gradient(circle at 50% 20%, rgba(201,169,97,.28), transparent 60%);
+  }
+  .right > * { position:relative; z-index:2; }
+
+  .qr-card {
+    background:#fff; padding:16px; border-radius:22px;
+    box-shadow:0 20px 50px rgba(0,0,0,.4); text-align:center; width:280px;
+  }
+  .qr-card img { width:248px; height:248px; display:block; margin:0 auto 10px; }
+  .qr-card .cap { font-size:13px; font-weight:700; color:#0a0a0a; text-transform:uppercase; letter-spacing:1px; }
+
+  .url-box { text-align:center; margin-top:22px; }
+  .url-box .u {
+    font-size:20px; font-weight:700; color:#e6cf9a; word-break:break-all;
+    background:rgba(201,169,97,.15); border:1px solid rgba(201,169,97,.4);
+    padding:12px 16px; border-radius:12px; display:inline-block; margin-top:8px;
+  }
+
+  .contact {
+    width:100%; border-top:1px solid rgba(255,255,255,.12); padding-top:18px;
+    display:flex; flex-direction:column; gap:8px; font-size:15px; color:rgba(255,255,255,.8); text-align:center;
+  }
+  .contact .wa { color:#25D366; font-weight:700; font-size:16px; }
+  .contact .city { color:#e6cf9a; font-weight:600; letter-spacing:.5px; }
+</style>
+</head>
+<body>
+<div class="slide">
+  <div class="left">
+    <div class="brand"><span class="brand-mark">A</span>ARTIVO</div>
+    <div class="pill">100% Gratuit • Gabon 🇬🇦</div>
+    <h1>La plateforme des <span>artistes gabonais</span></h1>
+    <p class="lead">Enregistre ta voix sur des instrumentaux, échange avec d’autres artistes et partage tes projets — directement depuis ton téléphone.</p>
+
+    <div class="bullets">
+      <div class="bullet"><div class="ico">🎙️</div><div><b>Studio d’enregistrement</b> : auto-tune, effets, paroles</div></div>
+      <div class="bullet"><div class="ico">🎵</div><div><b>Instrumentaux gratuits</b> disponibles immédiatement</div></div>
+      <div class="bullet"><div class="ico">💬</div><div><b>Chat & appels</b> audio / vidéo entre artistes</div></div>
+      <div class="bullet"><div class="ico">📰</div><div><b>Fil d’actualité & projets</b> collaboratifs</div></div>
+    </div>
+
+    <div class="steps">
+      <strong>Comment installer sur iPhone :</strong><br>
+      Ouvre le lien dans Safari → appuie sur <strong>Partager</strong> → <strong>Sur l’écran d’accueil</strong>.<br>
+      Sur Android : Chrome → menu <strong>⋮</strong> → <strong>Installer l’application</strong>.
+    </div>
+  </div>
+
+  <div class="right">
+    <div>
+      <div class="qr-card">
+        <img src="https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=https://tinyurl.com/artivo241-ga" alt="QR ARTIVO">
+        <div class="cap">Scanne pour ouvrir</div>
+      </div>
+      <div class="url-box">
+        <div style="font-size:12px;color:rgba(255,255,255,.6);letter-spacing:1px;text-transform:uppercase">Ou tape directement</div>
+        <div class="u">https://tinyurl.com/artivo241-ga</div>
+      </div>
+    </div>
+
+    <div class="contact">
+      <div class="city">📍 Koulamoutou • Gabon</div>
+      <div class="wa">💬 WhatsApp : +241 74 62 01 84</div>
+      <div style="font-size:12px;color:rgba(255,255,255,.45)">© 2027 ARTIVO — Tous droits réservés</div>
+    </div>
+  </div>
+</div>
+</body>
+</html>
