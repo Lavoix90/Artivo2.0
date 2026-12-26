@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Flyers ARTIVO — Téléchargement direct</title>
-<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
@@ -54,7 +53,6 @@
 <p class="intro">Choisis un modèle, télécharge l’image ou partage-la directement sur WhatsApp. Aucun PowerPoint nécessaire.</p>
 
 <div class="status" id="status">Génération des flyers en cours…</div>
-
 <div id="container"></div>
 
 <script>
@@ -62,7 +60,6 @@ const SITE_URL = "https://lavoix90.github.io/Artivo2.0/";
 const WHATSAPP = "+241 74 62 01 84";
 let qrImage = null;
 
-// --- Outils de dessin ---
 function roundRect(ctx, x, y, w, h, r){
   ctx.beginPath();
   ctx.moveTo(x + r, y);
@@ -99,20 +96,17 @@ function drawBackground(ctx, w, h, light){
   if(light){
     ctx.fillStyle = '#FAF8F3';
     ctx.fillRect(0, 0, w, h);
-    // Bordure or
     ctx.strokeStyle = 'rgba(201,169,97,.55)';
     ctx.lineWidth = Math.max(6, w * 0.008);
     ctx.strokeRect(24, 24, w - 48, h - 48);
   } else {
     ctx.fillStyle = '#0A0A0A';
     ctx.fillRect(0, 0, w, h);
-    // Halo doré
     const g = ctx.createRadialGradient(w * 0.85, h * 0.15, 10, w * 0.85, h * 0.15, w * 0.75);
     g.addColorStop(0, 'rgba(201,169,97,.32)');
     g.addColorStop(1, 'rgba(10,10,10,0)');
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, w, h);
-    // Bordure
     ctx.strokeStyle = 'rgba(201,169,97,.5)';
     ctx.lineWidth = Math.max(5, w * 0.006);
     ctx.strokeRect(26, 26, w - 52, h - 52);
@@ -120,7 +114,6 @@ function drawBackground(ctx, w, h, light){
 }
 
 function drawBrand(ctx, x, y, size, darkText){
-  // Carré logo
   const markSize = size;
   const grad = ctx.createLinearGradient(x, y, x + markSize, y + markSize);
   grad.addColorStop(0, '#E6CF9A');
@@ -134,7 +127,6 @@ function drawBrand(ctx, x, y, size, darkText){
   ctx.textBaseline = 'middle';
   ctx.fillText('A', x + markSize / 2, y + markSize / 2 + 2);
 
-  // Texte ARTIVO
   ctx.fillStyle = darkText ? '#FFFFFF' : '#0A0A0A';
   ctx.font = `900 ${Math.round(size * 0.68)}px "Playfair Display", Georgia, serif`;
   ctx.textAlign = 'left';
@@ -143,7 +135,6 @@ function drawBrand(ctx, x, y, size, darkText){
 }
 
 function drawQR(ctx, x, y, size){
-  // Fond blanc
   ctx.fillStyle = '#FFFFFF';
   roundRect(ctx, x, y, size, size, size * 0.1);
   ctx.fill();
@@ -185,16 +176,13 @@ function drawFooter(ctx, w, h, darkBg){
   ctx.fillText('📍 Koulamoutou • Gabon 🇬🇦  —  © 2027 ARTIVO', w / 2, h - w * 0.045);
 }
 
-// --- Générateur 1 : Carré 1080x1080 (WhatsApp / Facebook / Feed) ---
 function drawFlyerSquare(canvas){
   const w = 1080, h = 1080;
   canvas.width = w; canvas.height = h;
   const ctx = canvas.getContext('2d');
   drawBackground(ctx, w, h, false);
-
   drawBrand(ctx, 64, 62, 54, true);
 
-  // Badge gratuit
   ctx.fillStyle = 'rgba(201,169,97,.22)';
   roundRect(ctx, 760, 68, 256, 42, 20); ctx.fill();
   ctx.fillStyle = '#E6CF9A';
@@ -202,7 +190,6 @@ function drawFlyerSquare(canvas){
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.fillText('100% GRATUIT • GABON 🇬🇦', 888, 90);
 
-  // Titre
   ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
   ctx.fillStyle = '#FFFFFF';
   ctx.font = '900 68px "Playfair Display", Georgia, serif';
@@ -211,22 +198,18 @@ function drawFlyerSquare(canvas){
   ctx.font = 'italic 900 68px "Playfair Display", Georgia, serif';
   ctx.fillText('dans ta poche.', 64, 292);
 
-  // Sous-titre
   ctx.fillStyle = 'rgba(255,255,255,.78)';
   ctx.font = '400 22px "Inter", Arial, sans-serif';
   wrapText(ctx, "Enregistre ta voix sur des instrumentaux, collabore avec d'autres artistes et partage tes projets.", 64, 340, 620, 30);
 
-  // Liste avantages à gauche
   drawFeaturesList(ctx, 64, 460, 560, 21, true);
 
-  // Bloc QR à droite
   drawQR(ctx, 740, 430, 240);
   ctx.fillStyle = '#E6CF9A';
   ctx.font = '700 14px "Inter", Arial, sans-serif';
   ctx.textAlign = 'center';
   ctx.fillText('SCANNE POUR OUVRIR', 860, 696);
 
-  // URL
   ctx.fillStyle = 'rgba(201,169,97,.15)';
   roundRect(ctx, 670, 718, 340, 42, 10); ctx.fill();
   ctx.strokeStyle = 'rgba(201,169,97,.5)'; ctx.lineWidth = 1.5;
@@ -238,16 +221,13 @@ function drawFlyerSquare(canvas){
   drawFooter(ctx, w, h, true);
 }
 
-// --- Générateur 2 : Story / Statut WhatsApp 1080x1920 ---
 function drawFlyerStory(canvas){
   const w = 1080, h = 1920;
   canvas.width = w; canvas.height = h;
   const ctx = canvas.getContext('2d');
   drawBackground(ctx, w, h, false);
-
   drawBrand(ctx, 76, 90, 68, true);
 
-  // Badge
   ctx.fillStyle = 'rgba(201,169,97,.22)';
   roundRect(ctx, 76, 200, 380, 48, 24); ctx.fill();
   ctx.fillStyle = '#E6CF9A';
@@ -255,7 +235,6 @@ function drawFlyerStory(canvas){
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.fillText('100% GRATUIT • GABON 🇬🇦', 266, 224);
 
-  // Grand titre
   ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
   ctx.fillStyle = '#FFFFFF';
   ctx.font = '900 96px "Playfair Display", Georgia, serif';
@@ -267,27 +246,22 @@ function drawFlyerStory(canvas){
   ctx.font = '900 96px "Playfair Display", Georgia, serif';
   ctx.fillText('dans ta poche.', 76, 594);
 
-  // Sous-titre
   ctx.fillStyle = 'rgba(255,255,255,.82)';
   ctx.font = '400 30px "Inter", Arial, sans-serif';
   wrapText(ctx, "Enregistre ta voix sur des instrumentaux, collabore avec d'autres artistes et partage tes projets.", 76, 665, 900, 42);
 
-  // Encadré avantages
   ctx.fillStyle = 'rgba(255,255,255,.05)';
   roundRect(ctx, 76, 790, 928, 360, 24); ctx.fill();
   ctx.strokeStyle = 'rgba(201,169,97,.35)'; ctx.lineWidth = 2;
   roundRect(ctx, 76, 790, 928, 360, 24); ctx.stroke();
-
   drawFeaturesList(ctx, 118, 855, 840, 28, true);
 
-  // QR centré
   drawQR(ctx, 390, 1205, 300);
   ctx.fillStyle = '#E6CF9A';
   ctx.font = '700 18px "Inter", Arial, sans-serif';
   ctx.textAlign = 'center';
   ctx.fillText('SCANNE POUR OUVRIR', 540, 1540);
 
-  // URL
   ctx.fillStyle = 'rgba(201,169,97,.15)';
   roundRect(ctx, 210, 1568, 660, 56, 14); ctx.fill();
   ctx.strokeStyle = 'rgba(201,169,97,.5)'; ctx.lineWidth = 2;
@@ -296,7 +270,6 @@ function drawFlyerStory(canvas){
   ctx.font = '700 24px "Inter", Arial, sans-serif';
   ctx.fillText('lavoix90.github.io/Artivo2.0', 540, 1604);
 
-  // Astuce iPhone
   ctx.fillStyle = 'rgba(255,255,255,.65)';
   ctx.font = '500 20px "Inter", Arial, sans-serif';
   ctx.fillText('Sur iPhone : Partager → Sur l’écran d’accueil', 540, 1665);
@@ -304,16 +277,13 @@ function drawFlyerStory(canvas){
   drawFooter(ctx, w, h, true);
 }
 
-// --- Générateur 3 : Affiche claire / Impression (1080x1350) ---
 function drawFlyerLight(canvas){
   const w = 1080, h = 1350;
   canvas.width = w; canvas.height = h;
   const ctx = canvas.getContext('2d');
   drawBackground(ctx, w, h, true);
-
   drawBrand(ctx, 68, 68, 54, false);
 
-  // Badge noir
   ctx.fillStyle = '#0A0A0A';
   roundRect(ctx, 68, 155, 310, 42, 21); ctx.fill();
   ctx.fillStyle = '#E6CF9A';
@@ -321,7 +291,6 @@ function drawFlyerLight(canvas){
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.fillText('100% GRATUIT • GABON 🇬🇦', 223, 178);
 
-  // Titre
   ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
   ctx.fillStyle = '#0A0A0A';
   ctx.font = '900 72px "Playfair Display", Georgia, serif';
@@ -334,24 +303,20 @@ function drawFlyerLight(canvas){
   ctx.font = '400 24px "Inter", Arial, sans-serif';
   wrapText(ctx, "Enregistre ta voix sur des instrumentaux, échange avec d'autres artistes et partage tes projets depuis ton téléphone.", 68, 425, 620, 34);
 
-  // Avantages gauche
   drawFeaturesList(ctx, 68, 565, 560, 22, false);
 
-  // QR droite
   drawQR(ctx, 720, 520, 270);
   ctx.fillStyle = '#0A0A0A';
   ctx.font = '700 15px "Inter", Arial, sans-serif';
   ctx.textAlign = 'center';
   ctx.fillText('SCANNE POUR OUVRIR', 855, 812);
 
-  // URL bas
   ctx.fillStyle = '#0A0A0A';
   roundRect(ctx, 68, 900, 944, 76, 16); ctx.fill();
   ctx.fillStyle = '#E6CF9A';
   ctx.font = '700 28px "Inter", Arial, sans-serif';
   ctx.fillText('https://lavoix90.github.io/Artivo2.0/', 540, 947);
 
-  // Instructions
   ctx.fillStyle = '#444444';
   ctx.font = '500 20px "Inter", Arial, sans-serif';
   ctx.fillText('iPhone : Safari → Partager → Sur l’écran d’accueil    |    Android : Chrome → ⋮ → Installer l’app', 540, 1025);
@@ -359,13 +324,11 @@ function drawFlyerLight(canvas){
   drawFooter(ctx, w, h, false);
 }
 
-// --- Générateur 4 : Focus Studio (1080x1080) ---
 function drawFlyerStudio(canvas){
   const w = 1080, h = 1080;
   canvas.width = w; canvas.height = h;
   const ctx = canvas.getContext('2d');
   drawBackground(ctx, w, h, false);
-
   drawBrand(ctx, 64, 62, 54, true);
 
   ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
@@ -384,7 +347,6 @@ function drawFlyerStudio(canvas){
   ctx.font = '400 24px "Inter", Arial, sans-serif';
   wrapText(ctx, "Auto-tune, hauteur, reverb, compresseur, paroles… tout est intégré dans ton téléphone. Gratuitement.", 64, 415, 620, 34);
 
-  // 3 gros blocs avantages
   const blocks = [
     ['🎯', 'Auto-tune & Pitch', 'Corrige et ajuste ta voix'],
     ['🏛', 'Reverb, Delay, EQ', 'Des effets studio pro'],
@@ -420,7 +382,6 @@ function drawFlyerStudio(canvas){
   drawFooter(ctx, w, h, true);
 }
 
-// --- Téléchargement & Partage iPhone ---
 const flyers = [
   { id:'square', title:'Carré — WhatsApp / Facebook', sub:'1080 × 1080 PNG', draw:drawFlyerSquare, filename:'artivo-flyer-carre.png' },
   { id:'story',  title:'Statut WhatsApp / TikTok / Story', sub:'1080 × 1920 PNG', draw:drawFlyerStory, filename:'artivo-flyer-story.png' },
@@ -484,27 +445,22 @@ window.shareFlyer = async function(idx){
       if(e.name === 'AbortError') return;
     }
   }
-  // Fallback : téléchargement classique
   window.downloadFlyer(idx);
 };
 
-// --- Initialisation ---
 async function init(){
   const status = document.getElementById('status');
   try {
     if(document.fonts && document.fonts.ready){
       await document.fonts.ready;
     }
-    const qrDataUrl = await QRCode.toDataURL(SITE_URL, {
-      width: 500,
-      margin: 1,
-      color: { dark: '#0A0A0A', light: '#FFFFFF' }
-    });
+    // Utilisation d'une API d'image pour un QR code fiable
+    const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=500x500&data=${encodeURIComponent(SITE_URL)}`;
     qrImage = new Image();
     await new Promise((resolve, reject) => {
       qrImage.onload = resolve;
       qrImage.onerror = reject;
-      qrImage.src = qrDataUrl;
+      qrImage.src = qrApiUrl;
     });
     buildUI();
     status.textContent = '✅ 4 flyers prêts ! Appuie sur Télécharger ou Partager.';
